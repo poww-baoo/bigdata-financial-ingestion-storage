@@ -48,20 +48,20 @@ COLOR_BODY = COLOR_BLACK
 COLOR_MUTED = RGBColor(0x1F, 0x29, 0x37)
 
 APPENDIX_GALLERY_ITEMS = [
-    ("BtrBlocks_Hinh1_TaiTao_CayQuyetDinhNen.png", "Hình 2.1: Cây quyết định nén đệ quy BtrBlocks (Figure 3)"),
-    ("BtrBlocks_Hinh2_TaiTao_S3ScanBenchmark.png", "Hình 2.2: Thông lượng quét S3 & chi phí BtrBlocks (Figure 1)"),
-    ("Hinh1_TaiTao_KienTruc_Pipeline.png", "Hình 2.3: Đường ống Medallion trên Delta Lake (Figure 1)"),
-    ("Hinh2_TaiTao_TPCDS_PowerTest.png", "Hình 2.4: Hiệu năng TPC-DS 1 TB Delta Lake (Figure 6)"),
-    ("Hinh3_DeXuatMoi_HeSoTangToc.png", "Hình 2.5: Hệ số tăng tốc & tiết kiệm thời gian Delta Lake"),
-    ("TV3_Hinh1_KienTruc_Photon.png", "Hình 2.6: Kiến trúc Databricks Runtime & Photon (Figure 1)"),
-    ("TV3_Hinh2_TPCDS_Q24.png", "Hình 2.7: Tác động Adaptive Join Compaction Q24 (Figure 9)"),
-    ("Hinh_TV4_1_KienTruc_FeathrPO.png", "Hình 2.8: Kiến trúc tích hợp FeathrPO (Figure 8)"),
-    ("Hinh_TV4_2_HieuNang_FeathrPO.png", "Hình 2.9: Hiệu năng PIT Join của FeathrPO (Figure 12)"),
-    ("TV1_Bai5_Hinh1_Autotune_Model.png", "Hình 2.10: Mô hình độ trễ AUTOTUNE tf.data (Figure 5)"),
-    ("TV1_Bai5_Hinh2_MLPerf_Speedup.png", "Hình 2.11: Hệ số tăng tốc hội tụ MLPerf tf.data (Figure 8)"),
-    ("TV1_Hinh_KienTruc_TichHop_5Tang.png", "Hình 3.1: Sơ đồ Kiến trúc Tích hợp Năm Tầng Đề xuất"),
-    ("Hinh_TongHop_HieuNang_5Tang.png", "Hình 3.2: Tổng hợp định lượng hiệu năng năm tầng"),
-    ("TV3_Hinh3_TongHop_HieuNang.png", "Hình A.1: Bản đối chiếu tổng hợp định lượng 4 tầng Lakehouse cốt lõi (Bổ sung)"),
+    ("clean_v2/Hinh_2_1_BtrBlocks_CayNen.png", "Hình 2.1: Cây quyết định mã hóa đệ quy của BtrBlocks"),
+    ("clean_v2/Hinh_2_2_BtrBlocks_S3Scan.png", "Hình 2.2: Thông lượng quét S3 và hiệu quả chi phí BtrBlocks"),
+    ("clean_v2/Hinh_2_3_DeltaLake_Medallion.png", "Hình 2.3: Kiến trúc đường ống Medallion trên Delta Lake"),
+    ("clean_v2/Hinh_2_4_DeltaLake_TPCDS.png", "Hình 2.4: Thời gian thực thi TPC-DS 1 TB Power Test"),
+    ("clean_v2/Hinh_2_5_DeltaLake_Speedup.png", "Hình 2.5: Hệ số tăng tốc và tiết kiệm thời gian Delta Lake"),
+    ("clean_v2/Hinh_2_6_Photon_Arch.png", "Hình 2.6: Kiến trúc động cơ vector hóa Photon"),
+    ("clean_v2/Hinh_2_7_Photon_Q24.png", "Hình 2.7: Hiệu quả Adaptive Join Compaction trên TPC-DS Q24"),
+    ("clean_v2/Hinh_2_8_FeathrPO_Arch.png", "Hình 2.8: Kiến trúc tích hợp các mô-đun của FeathrPO"),
+    ("clean_v2/Hinh_2_9_FeathrPO_Speedup.png", "Hình 2.9: Hệ số cải thiện hiệu năng PIT Join của FeathrPO"),
+    ("clean_v2/Hinh_2_10_tfdata_Autotune.png", "Hình 2.10: Mô hình ước lượng độ trễ AUTOTUNE (tf.data)"),
+    ("clean_v2/Hinh_2_11_tfdata_MLPerf.png", "Hình 2.11: Hệ số tăng tốc huấn luyện trên bộ chuẩn MLPerf"),
+    ("clean_v2/Hinh_3_1_OpenML_LakeOpt_Arch.png", "Hình 3.1: Kiến trúc khung tối ưu hóa xuyên tầng OpenML-LakeOpt"),
+    ("clean_v2/Hinh_3_2_Ablation_Protocol.png", "Hình 3.2: Giao thức kiểm chứng đầu-cuối 5 bước tăng dần"),
+    ("clean_v2/Hinh_3_3_TongHop_5Tang.png", "Hình 3.3: Tổng hợp định lượng hiệu quả 05 công trình nền tảng"),
 ]
 
 
@@ -94,6 +94,11 @@ def clean_math_to_unicode(text: str) -> str:
         (r"\$x\$", "x"),
         (r"\$y\$", "y"),
         (r"\$n\$", "n"),
+        (r"\$\\mathcal\{H\}\$", "H"),
+        (r"\$\\mathcal\{C\}_\{\\text\{used\}\}\$", "C_used"),
+        (r"\$k_\{\\text\{entity\}\}\$", "k_entity"),
+        (r"\$W_\{\\text\{agg\}\}\$", "W_agg"),
+        (r"\$\\alpha = 0,05\$", "α = 0,05"),
     ]
     out = text
     for pat, rep in replacements:
@@ -102,11 +107,18 @@ def clean_math_to_unicode(text: str) -> str:
         r"\$([^$]+)\$",
         lambda m: (
             m.group(1)
+            .replace(r"\mathcal{H}", "H")
+            .replace(r"\mathcal{C}", "C")
+            .replace(r"\alpha", "α")
+            .replace(r"\max", "max")
+            .replace(r"\min", "min")
             .replace(r"\times", "×")
             .replace(r"\le", "≤")
             .replace(r"\ge", "≥")
             .replace(r"\%", "%")
             .replace(r"\text{", "")
+            .replace(r"\_", "_")
+            .replace("{", "")
             .replace("}", "")
         ),
         out,
@@ -302,10 +314,10 @@ def add_hyperlink_toc_runs(paragraph, anchor: str, text: str, page_str: str, siz
 
 
 def add_formatted_runs(p, text, base_size=12.5, base_color=COLOR_BLACK, base_bold=False, base_italic=False):
-    """Phân tích **bold**, *italic*, `code` inline (bảo toàn \\* như CORE A*)."""
+    """Phân tích **bold**, *italic*, `code` inline (hỗ trợ lồng nhau & bảo toàn \\* như CORE A*)."""
     STAR = "\x00STAR\x00"
     text = clean_math_to_unicode(text).replace(r"\*", STAR)
-    token_pat = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)")
+    token_pat = re.compile(r"(\*\*(?:(?!\*\*).)+\*\*|\*[^*]+\*|`[^`]+`)")
     pos = 0
     for m in token_pat.finditer(text):
         if m.start() > pos:
@@ -313,13 +325,11 @@ def add_formatted_runs(p, text, base_size=12.5, base_color=COLOR_BLACK, base_bol
             set_run_font(r, size=base_size, bold=base_bold, italic=base_italic, color=base_color)
         tok = m.group(0)
         if tok.startswith("**") and tok.endswith("**"):
-            inner = tok[2:-2].replace(STAR, "*")
-            r = p.add_run(inner)
-            set_run_font(r, size=base_size, bold=True, italic=base_italic, color=base_color)
+            inner = tok[2:-2].replace(STAR, r"\*")
+            add_formatted_runs(p, inner, base_size=base_size, base_color=base_color, base_bold=True, base_italic=base_italic)
         elif tok.startswith("*") and tok.endswith("*"):
-            inner = tok[1:-1].replace(STAR, "*")
-            r = p.add_run(inner)
-            set_run_font(r, size=base_size, bold=base_bold, italic=True, color=base_color)
+            inner = tok[1:-1].replace(STAR, r"\*")
+            add_formatted_runs(p, inner, base_size=base_size, base_color=base_color, base_bold=base_bold, base_italic=True)
         elif tok.startswith("`") and tok.endswith("`"):
             inner = tok[1:-1].replace(STAR, "*")
             r = p.add_run(inner)
@@ -443,10 +453,10 @@ def build_cover_page(doc):
     add_cov_p("BÁO CÁO BÀI TẬP CUỐI KỲ", size=22, bold=True, before=8, after=10)
     add_cov_p("MÔN: PHƯƠNG PHÁP NGHIÊN CỨU KHOA HỌC TRONG CNTT", size=14, bold=True, before=0, after=20)
     add_cov_p(
-        "Đề tài: PHÂN TÍCH VÀ ĐỀ XUẤT KIẾN TRÚC TÍCH HỢP HẠ TẦNG QUẢN TRỊ DỮ LIỆU "
-        "CHO HỌC MÁY QUY MÔ LỚN TRÊN NỀN TẢNG DATA LAKEHOUSE ĐÁM MÂY "
-        "QUA KHẢO CỨU SO SÁNH NĂM CÔNG TRÌNH PVLDB/SIGMOD GIAI ĐOẠN 2020–2023",
-        size=13.0, bold=True, before=6, after=34
+        "Đề tài: NGHIÊN CỨU XÂY DỰNG KHUNG TỐI ƯU HÓA XUYÊN TẦNG VÀ BỘ KIỂM CHỨNG ĐẦU-CUỐI "
+        "CHO ĐƯỜNG ỐNG DỮ LIỆU HỌC MÁY TRÊN NỀN TẢNG DATA LAKEHOUSE MÃ NGUỒN MỞ: "
+        "ỨNG DỤNG CHO BÀI TOÁN PHÁT HIỆN GIAN LẬN GIAO DỊCH TÀI CHÍNH",
+        size=12.8, bold=True, before=6, after=34
     )
 
     add_cov_p("Lớp: DCT123C4", size=13, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=6, left_indent=3.0)
@@ -461,7 +471,7 @@ def build_cover_page(doc):
         add_cov_p(m, size=12.5, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=0, after=4, left_indent=3.6)
 
     add_cov_p("Giảng viên hướng dẫn: Vũ Ngọc Thanh Sang", size=13.5, bold=True, before=56, after=44)
-    add_cov_p("TP. Hồ Chí Minh, tháng 11 năm 2026", size=12.5, italic=True, before=18, after=0)
+    add_cov_p("TP. Hồ Chí Minh, tháng 12 năm 2026", size=12.5, italic=True, before=18, after=0)
 
     sec1 = doc.add_section(WD_SECTION.NEW_PAGE)
     sec1.page_width = Cm(21.0)
@@ -613,13 +623,6 @@ def analyze_document_structure(body_lines):
                 bm = f"_Fig_{fig_idx}"
                 bm_by_key[cap] = bm
                 raw_fig_nodes.append((cur_h1, cur_h2, cap, bm))
-            elif s == "<!-- APPENDIX_GALLERY -->":
-                # Hình A.1 là hình bổ sung duy nhất chỉ xuất hiện ở Phụ lục A.2
-                fig_idx += 1
-                cap_a1 = APPENDIX_GALLERY_ITEMS[-1][1]
-                bm = f"_Fig_{fig_idx}"
-                bm_by_key[cap_a1] = bm
-                raw_fig_nodes.append((cur_h1, cur_h2, cap_a1, bm))
 
     # Nhóm theo cây phân tầng: Chương (L1) -> Mục (L2) -> Các hình thuộc mục (L3)
     tree_map = {}  # h1 -> { h2 -> [ (cap, bm), ... ] }
@@ -651,10 +654,20 @@ def analyze_document_structure(body_lines):
 
 def add_table_from_md(doc, table_lines):
     rows_data = []
+    col_aligns = []
     for ln in table_lines:
         stripped = ln.strip().strip("|")
         cells = [c.strip() for c in stripped.split("|")]
         if all(re.fullmatch(r"[:\- ]+", c) for c in cells):
+            col_aligns = []
+            for c in cells:
+                s = c.strip()
+                if s.startswith(":") and s.endswith(":"):
+                    col_aligns.append(WD_ALIGN_PARAGRAPH.CENTER)
+                elif s.endswith(":"):
+                    col_aligns.append(WD_ALIGN_PARAGRAPH.RIGHT)
+                else:
+                    col_aligns.append(WD_ALIGN_PARAGRAPH.LEFT)
             continue
         rows_data.append(cells)
     if not rows_data:
@@ -686,11 +699,12 @@ def add_table_from_md(doc, table_lines):
             if ri == 0:
                 set_cell_shading(cell, "E5E7EB")
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                p.paragraph_format.keep_with_next = True
                 add_formatted_runs(p, val, base_size=font_sz, base_color=COLOR_BLACK, base_bold=True)
             else:
                 if ri % 2 == 0:
                     set_cell_shading(cell, "F9FAFB")
-                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p.alignment = col_aligns[ci] if ci < len(col_aligns) else WD_ALIGN_PARAGRAPH.LEFT
                 add_formatted_runs(p, val, base_size=font_sz, base_color=COLOR_BLACK)
 
     p_sp = doc.add_paragraph()
