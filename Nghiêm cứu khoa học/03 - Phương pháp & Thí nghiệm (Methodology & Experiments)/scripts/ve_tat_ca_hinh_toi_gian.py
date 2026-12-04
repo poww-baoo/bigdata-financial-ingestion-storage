@@ -609,43 +609,44 @@ def fig_3_1_openml_lakeopt_arch():
 
     # 5 tầng xếp chồng tối giản
     layers = [
-        (6.25, "Tầng 5 — Đường ống nạp ML", "tf.data (AUTOTUNE, prefetch) + Bộ nhớ đệm chia sẻ liên tác vụ", SOFT_BLUE, NAVY),
-        (5.00, "Tầng 4 — Feature Store tối ưu", "Point-in-Time Join (t_feat ≤ t_obs), Semijoin & Tái sử dụng delta", "#FFFFFF", NAVY),
-        (3.75, "Tầng 3 — Thực thi vector hóa", "DuckDB (C++/SIMD) + Trao đổi không sao chép Apache Arrow", SOFT_BLUE, NAVY),
-        (2.50, "Tầng 2 — Bảng giao dịch ACID", "Delta Lake (_delta_log, Phân vùng thời gian, Z-Order, Time Travel)", "#FFFFFF", NAVY),
-        (1.25, "Tầng 1 — Định dạng tệp cột", "Parquet nén nhẹ (Zstd/Snappy/Dict/RLE) + Đẩy phép chiếu & lọc sớm", SOFT_BLUE, NAVY),
+        (6.25, "Tầng 5: Đường ống nạp ML", "tf.data (AUTOTUNE, prefetch) + Bộ nhớ đệm chia sẻ liên tác vụ", SOFT_BLUE, NAVY),
+        (5.00, "Tầng 4: Feature Store tối ưu", "Point-in-Time Join (t_feat ≤ t_obs), Semijoin & Tái sử dụng delta", "#FFFFFF", NAVY),
+        (3.75, "Tầng 3: Thực thi vector hóa", "DuckDB (C++/SIMD) + Trao đổi không sao chép Apache Arrow", SOFT_BLUE, NAVY),
+        (2.50, "Tầng 2: Bảng giao dịch ACID", "Delta Lake (_delta_log, Phân vùng thời gian, Z-Order, Time Travel)", "#FFFFFF", NAVY),
+        (1.25, "Tầng 1: Định dạng tệp cột", "Parquet nén nhẹ (Zstd/Snappy/Dict/RLE) + Đẩy phép chiếu & lọc sớm", SOFT_BLUE, NAVY),
     ]
     for cy, title, sub, fc, ec in layers:
         draw_box(ax, 1.0, cy, 8.8, 0.92, title, sub, fc=fc, ec=ec, title_size=9.3, sub_size=8.3)
 
     # Đáy: Object Store
-    draw_box(ax, 1.0, 0.25, 8.8, 0.65, "Lưu trữ đối tượng chuẩn S3 — MinIO (PaySim 6,36M & TPCx-AI UC10)",
+    draw_box(ax, 1.0, 0.25, 8.8, 0.65, "Lưu trữ đối tượng chuẩn S3: MinIO (PaySim 6,36M & TPCx-AI UC10)",
              fc=LIGHT_GRAY, ec=DARK_GRAY, title_size=9.0)
 
     # Mũi tên dòng dữ liệu đi lên
     for y_from, y_to in [(0.9, 1.25), (2.17, 2.5), (3.42, 3.75), (4.67, 5.0), (5.92, 6.25), (7.17, 7.55)]:
         arrow(ax, 5.4, y_from, 5.4, y_to, color=NAVY, lw=1.2)
 
-    # Trụ phản hồi ngữ nghĩa xuyên tầng (bên phải — 1 hộp gọn sạch, ít chữ)
+    # Trụ phản hồi ngữ nghĩa xuyên tầng (khớp 1-1 với từng tầng bên trái)
     draw_box(ax, 10.55, 1.25, 2.95, 5.92, "", fc=LIGHT_GRAY, ec=NAVY, lw=1.2)
-    ax.text(12.025, 6.75, "Cơ chế đề xuất:\nGợi ý ngữ nghĩa\nxuyên tầng", ha="center", va="center",
-            fontsize=9.2, fontweight="bold", color=NAVY)
+    ax.text(12.025, 6.72, "Gợi ý ngữ nghĩa\nxuyên tầng (H)\n& Chia sẻ cache", ha="center", va="center",
+            fontsize=8.8, fontweight="bold", color=NAVY)
 
     hints = [
-        (5.5, "1. Trích xuất cột dùng\n& cửa sổ thời gian"),
-        (4.15, "2. Đẩy lọc & chia sẻ\ncache giữa các lần chạy"),
-        (2.8, "3. Căn chỉnh phân vùng\n& Z-Order Delta Lake"),
-        (1.7, "4. Đọc cắt cột trực tiếp\nqua Arrow Zero-copy"),
+        (5.46, "Trích xuất cột dùng,\nkhóa & cửa sổ thời gian"),
+        (4.21, "Chạy PIT Join SQL &\nArrow Zero-copy"),
+        (2.96, "Căn chỉnh phân vùng\n& Z-Order Delta Lake"),
+        (1.71, "Đẩy phép chiếu &\nlọc sớm tệp Parquet"),
     ]
     for hy, htxt in hints:
-        draw_box(ax, 10.8, hy - 0.35, 2.45, 0.72, htxt, fc="#FFFFFF", ec=STEEL, lw=0.8, title_size=7.9, bold=False)
+        draw_box(ax, 10.75, hy - 0.36, 2.55, 0.72, htxt, fc="#FFFFFF", ec=STEEL, lw=0.8, title_size=7.9, bold=False)
 
-    # Mũi tên truyền gợi ý ngược từ Tầng 4-5 xuống Tầng 1-2-3
-    arrow(ax, 9.8, 6.7, 10.55, 6.7, color=NAVY, lw=1.1)
-    arrow(ax, 9.8, 5.45, 10.55, 5.45, color=NAVY, lw=1.1)
-    arrow(ax, 10.55, 4.2, 9.8, 4.2, color=NAVY, lw=1.1)
-    arrow(ax, 10.55, 2.95, 9.8, 2.95, color=NAVY, lw=1.1)
-    arrow(ax, 10.55, 1.7, 9.8, 1.7, color=NAVY, lw=1.1)
+    # Mũi tên hai chiều ở Tầng 5 (trích xuất H & chia sẻ cache), đi vào từ Tầng 4, truyền xuống Tầng 3-2-1
+    arrow(ax, 9.8, 6.82, 10.55, 6.82, color=NAVY, lw=1.1)
+    arrow(ax, 10.55, 6.56, 9.8, 6.56, color=NAVY, lw=1.1)
+    arrow(ax, 9.8, 5.46, 10.55, 5.46, color=NAVY, lw=1.1)
+    arrow(ax, 10.55, 4.21, 9.8, 4.21, color=NAVY, lw=1.1)
+    arrow(ax, 10.55, 2.96, 9.8, 2.96, color=NAVY, lw=1.1)
+    arrow(ax, 10.55, 1.71, 9.8, 1.71, color=NAVY, lw=1.1)
 
     save_fig(fig, "Hinh_3_1_OpenML_LakeOpt_Arch")
 

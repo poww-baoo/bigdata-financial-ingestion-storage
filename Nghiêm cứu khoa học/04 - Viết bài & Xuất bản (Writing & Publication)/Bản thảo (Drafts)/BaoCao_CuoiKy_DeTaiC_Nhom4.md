@@ -1,432 +1,302 @@
-# BÁO CÁO BÀI TẬP CUỐI KỲ
+# ĐỀ CƯƠNG NGHIÊN CỨU KHOA HỌC
 
-**Cơ sở đào tạo:** Trường Đại học Sài Gòn – Khoa Công nghệ Thông tin  
-**Học phần:** Phương pháp Nghiên cứu Khoa học trong Công nghệ Thông tin  
-**Tên đề tài:** *Nghiên cứu xây dựng khung tối ưu hóa xuyên tầng và bộ kiểm chứng đầu-cuối cho đường ống dữ liệu học máy trên nền tảng Data Lakehouse mã nguồn mở: Ứng dụng cho bài toán phát hiện gian lận giao dịch tài chính*  
-**Lớp:** `DCT123C4`  
-**Nhóm sinh viên thực hiện:**
-1. Võ Huỳnh Minh Sang — MSSV: `3123411256` (Nhóm trưởng)
-2. Nguyễn Đình Cường — MSSV: `3123411043`
-3. Châu Quốc Bảo — MSSV: `3123411024`
-4. Nguyễn Hoàng Long — MSSV: `3123411179`
+Cơ sở đào tạo: Trường Đại học Sài Gòn, Khoa Công nghệ Thông tin  
+Học phần: Phương pháp Nghiên cứu Khoa học trong Công nghệ Thông tin  
+Tên đề tài: *Tối ưu hóa xuyên tầng đường ống dữ liệu học máy trên Data Lakehouse mã nguồn mở cho bài toán phát hiện gian lận tài chính*  
+Lớp: `DCT123C4`  
+Nhóm sinh viên thực hiện:
+1. Võ Huỳnh Minh Sang, MSSV: `3123411256`, Nhóm trưởng
+2. Nguyễn Đình Cường, MSSV: `3123411043`
+3. Châu Quốc Bảo, MSSV: `3123411024`
+4. Nguyễn Hoàng Long, MSSV: `3123411179`
 
-**Giảng viên hướng dẫn:** Vũ Ngọc Thanh Sang  
-**Thời gian hoàn thiện:** Tháng 12 năm 2026
+Giảng viên hướng dẫn: Vũ Ngọc Thanh Sang  
+Thời gian hoàn thiện đề cương: Tháng 12 năm 2026
 
 ---
 
 # LỜI MỞ ĐẦU
 
-Trong kỷ nguyên học máy quy mô lớn và điện toán đám mây, hiệu năng cũng như độ tin cậy của một hệ thống trí tuệ nhân tạo không chỉ phụ thuộc vào kiến trúc mô hình mà bị chi phối trực tiếp bởi toàn bộ chuỗi hạ tầng quản trị dữ liệu phía sau — từ định dạng tệp cột trên lưu trữ đối tượng đám mây (*Cloud Object Storage*), tầng bảng giao dịch ACID, động cơ thực thi truy vấn, kho đặc trưng (*Feature Store*) cho đến đường ống nạp dữ liệu trực tuyến vào bộ tăng tốc GPU/TPU. Thực tiễn triển khai cho thấy việc chỉ tối ưu cục bộ một tầng riêng lẻ thường làm điểm nghẽn dịch chuyển sang tầng kế cận thay vì mang lại cải thiện đầu-cuối bền vững.
+Trong các hệ thống học máy quy mô lớn vận hành trên hạ tầng đám mây, tốc độ huấn luyện và độ tin cậy của mô hình chịu chi phối trực tiếp bởi toàn bộ chuỗi quản trị dữ liệu phía sau. Chuỗi này đi từ định dạng tệp cột trên lưu trữ đối tượng đám mây (Cloud Object Storage), tầng bảng giao dịch ACID, động cơ thực thi truy vấn, kho đặc trưng (Feature Store) cho tới đường ống nạp dữ liệu trực tuyến vào bộ tăng tốc GPU hoặc TPU. Khi chỉ tối ưu riêng lẻ từng tầng, điểm nghẽn thường dịch chuyển sang tầng liền kề thay vì rút ngắn thời gian thực thi đầu-cuối.
 
-Xuất phát từ bài toán thực tiễn đó, báo cáo cuối kỳ này không dừng lại ở việc tổng hợp lý thuyết mà tiến hành khảo cứu phản biện năm công trình nền tảng công bố giai đoạn 2020–2023 tại hai diễn đàn hàng đầu thế giới là PVLDB và ACM SIGMOD (đều đạt hạng CORE A\*, Scopus Q1 / Web of Science) gồm *BtrBlocks* (SIGMOD 2023), *Delta Lake* (PVLDB 2020 — bài báo trục từ giai đoạn giữa kỳ), *Photon* (SIGMOD 2022), *FeathrPO* (PVLDB 2023) và *tf.data* (PVLDB 2021) kết hợp rà soát bối cảnh nghiên cứu trong nước để nhận diện bốn khoảng trống kỹ thuật cốt lõi. Từ nền tảng đó, nhóm đề xuất **Khung tối ưu hóa xuyên tầng mã nguồn mở OpenML-LakeOpt** cùng **Cơ chế truyền gợi ý ngữ nghĩa xuyên tầng** và **Giao thức kiểm chứng đầu-cuối 5 bước tăng dần** áp dụng cho bài toán **phát hiện gian lận giao dịch tài chính** (*PaySim* 6,36 triệu dòng và chuẩn *TPCx-AI UC10*), đồng thời cụ thể hóa trọn vẹn **hiện trạng nguyên mẫu đã triển khai, kế hoạch 08 tháng (WP1–WP6), phân công nhân sự, kết quả mong muốn theo 05 tầng, danh mục sản phẩm đầu ra, khả năng ứng dụng thực tiễn, dự trù kinh phí 3.000.000 đồng** và lộ trình phát triển ba giai đoạn hướng tới hạ tầng *AI-Ready Lakehouse*.
+Đề cương nghiên cứu này tổng hợp phản biện năm công trình tiêu biểu công bố giai đoạn 2020 đến 2023 tại PVLDB và ACM SIGMOD, đối chiếu với thực trạng triển khai trong nước để xác định bốn khoảng trống kỹ thuật ở cấp độ liên tầng. Trên nền tảng đó, nhóm đề xuất khung tối ưu hóa xuyên tầng mã nguồn mở `OpenML-LakeOpt` kết hợp cơ chế truyền gợi ý ngữ nghĩa xuyên tầng và giao thức kiểm chứng đầu-cuối năm bước tăng dần, áp dụng cho bài toán phát hiện gian lận giao dịch tài chính.
+
+Cuốn đề cương gồm bốn chương nội dung chính, phần kết luận đề cương và tài liệu tham khảo. Chương 1 trình bày lý do chọn đề tài, mục tiêu, phạm vi và câu hỏi nghiên cứu. Chương 2 tổng quan năm công trình nền tảng, tình hình trong nước và chỉ ra bốn khoảng trống kỹ thuật. Chương 3 mô tả chi tiết phương pháp đề xuất, thiết kế thực nghiệm, kế hoạch triển khai trong 08 tháng, phân công nhân sự, sản phẩm dự kiến và dự trù kinh phí. Chương 4 phân tích các cặp đánh đổi kỹ thuật, phương án kiểm soát rủi ro và định hướng mở rộng, trước khi khép lại ở phần kết luận đề cương và tài liệu tham khảo.
 
 ---
 
-# CHƯƠNG 1: MỞ ĐẦU, MỤC TIÊU VÀ PHẠM VI NGHIÊN CỨU
+# CHƯƠNG 1: ĐẶT VẤN ĐỀ, MỤC TIÊU VÀ PHẠM VI NGHIÊN CỨU
 
-## 1.1. Bối cảnh hội tụ giữa Data Lakehouse và Học máy quy mô lớn
+## 1.1. Lý do chọn đề tài và bối cảnh kỹ thuật
 
-Sự bùng nổ của dữ liệu giao dịch thời gian thực cùng chi phí lưu trữ đối tượng đám mây thấp (Amazon S3, Azure ADLS, Google Cloud Storage, MinIO) đã thúc đẩy các tổ chức chuyển dịch từ kiến trúc hai tầng rời rạc (Data Lake cho dữ liệu thô và Data Warehouse đóng kín cho phân tích BI) sang mô hình hợp nhất Data Lakehouse. Kiến trúc này cho phép quản trị tập trung dữ liệu trên định dạng cột mở kèm giao dịch ACID nhằm phục vụ đồng thời truy vấn phân tích SQL lẫn huấn luyện học máy.
+Khối lượng dữ liệu giao dịch tài chính tăng nhanh cùng chi phí lưu trữ đối tượng đám mây thấp trên Amazon S3, Azure ADLS, Google Cloud Storage hay MinIO đã thúc đẩy nhiều tổ chức chuyển từ kiến trúc hai lớp rời rạc giữa Data Lake và Data Warehouse sang mô hình hợp nhất Data Lakehouse. Mô hình này quản trị tập trung dữ liệu trên định dạng cột mở có giao dịch ACID, qua đó phục vụ đồng thời truy vấn phân tích SQL và huấn luyện mô hình học máy.
 
-Tuy nhiên, khi băng thông mạng đám mây tiệm cận ngưỡng 100 Gbps và bộ tăng tốc phần cứng (GPU/TPU) xử lý đại số tuyến tính nhanh theo cấp số nhân, bài toán cung cấp dữ liệu liên tục, nhất quán và không rò rỉ nhãn thời gian cho vòng đời MLOps đối mặt với sự dịch chuyển liên hoàn của bốn nút thắt kỹ thuật:
+Khi băng thông mạng đám mây tiến gần ngưỡng 100 Gbps và bộ tăng tốc phần cứng xử lý đại số tuyến tính nhanh hơn trước rất nhiều, bài toán cung cấp dữ liệu liên tục, nhất quán và không rò rỉ nhãn thời gian cho quy trình MLOps gặp phải sự dịch chuyển liên hoàn của bốn nút thắt kỹ thuật:
 
-1. Nút thắt lưu trữ – bảng ACID: *Delta Lake* (2020) đặt lớp ACID trên tệp Apache Parquet, nhưng Parquet phụ thuộc nén đa dụng nặng (Snappy, Zstd) và nhúng siêu dữ liệu ở đuôi tệp (*footer*), làm bão hòa CPU giải nén trên mạng 100 Gbps.
-2. Nút thắt bảng ACID – động cơ tính toán: Khi *Delta Lake* giảm mạnh thao tác I/O nhờ `_delta_log`, *Data Skipping* và *Z-Order*, điểm nghẽn dịch chuyển sang chi phí CPU và bộ thu gom rác (GC) của máy ảo JVM trên Apache Spark.
-3. Nút thắt tính toán – kho đặc trưng học máy: Quy trình tạo tập huấn luyện chuỗi thời gian (như phát hiện gian lận thanh toán) phải thực hiện lặp lại phép ghép theo mốc thời gian (*Point-in-Time Join*, yêu cầu $t_{\text{feat}} \le t_{\text{obs}}$ để tránh *Data Leakage*), gây xáo trộn mạng (*shuffle*) lớn và lãng phí tài nguyên.
-4. Nút thắt kho đặc trưng – bộ tăng tốc huấn luyện: Khâu đọc, giải mã, xáo trộn và gom lô trên CPU chiếm tới 30% tổng thời gian tính toán cụm sản xuất, khiến GPU/TPU bị nhàn rỗi; đồng thời các lượt dò siêu tham số (*hyperparameter tuning*) đọc và tiền xử lý lặp lại cùng một tập dữ liệu.
+1. Ở giao điểm giữa tầng tệp lưu trữ và tầng bảng ACID, Delta Lake đặt lớp giao dịch lên tệp Apache Parquet. Do Parquet phụ thuộc vào các thuật toán nén đa dụng tốn CPU như Snappy, Zstd và đặt siêu dữ liệu ở phần đuôi tệp (footer), CPU giải nén sớm bị bão hòa trên mạng 100 Gbps.
+2. Ở giao điểm giữa tầng bảng ACID và động cơ tính toán, khi Delta Lake đã cắt giảm đáng kể thao tác đọc đĩa nhờ nhật ký `_delta_log`, cơ chế bỏ qua tệp và phân cụm Z-Order, điểm nghẽn chuyển sang chi phí CPU cùng bộ thu gom rác (GC) của máy ảo JVM trên Apache Spark.
+3. Ở giao điểm giữa tầng tính toán và kho đặc trưng học máy, quá trình tạo tập huấn luyện chuỗi thời gian cho bài toán phát hiện gian lận thanh toán phải chạy lặp lại phép ghép theo mốc thời gian (Point-in-Time Join). Phép ghép này bắt buộc thỏa mãn điều kiện $t_{\text{feat}} \le t_{\text{obs}}$ để phòng tránh rò rỉ dữ liệu thời gian (Data Leakage), nhưng lại phát sinh lượng xáo trộn mạng lớn và lãng phí tài nguyên tính toán lặp.
+4. Ở giao điểm giữa kho đặc trưng và bộ tăng tốc huấn luyện, khâu đọc, giải mã, xáo trộn và gom lô trên CPU có thể chiếm tới 30% tổng thời gian tính toán của cụm sản xuất, khiến GPU hoặc TPU phải chờ dữ liệu, trong khi các lượt dò siêu tham số (hyperparameter tuning) lại đọc và tiền xử lý lặp cùng một tập dữ liệu.
+
+Chuỗi điểm nghẽn nối tiếp đó đặt ra yêu cầu xây dựng một phương pháp tối ưu hóa xuyên tầng trên nền tảng mã nguồn mở, đi kèm giao thức kiểm chứng thống nhất từ đầu đến cuối để đo đạc công bằng hiệu quả của từng lớp kỹ thuật.
 
 ## 1.2. Mục tiêu nghiên cứu
 
-Thay vì chỉ dừng ở mô tả tổng quan tài liệu, nghiên cứu xác lập mục tiêu chung và bốn mục tiêu cụ thể có thể kiểm chứng định lượng:
-
 ### 1.2.1. Mục tiêu chung
-Thiết kế, tích hợp và xây dựng phương pháp đánh giá thực nghiệm cho **khung tối ưu hóa xuyên tầng mã nguồn mở OpenML-LakeOpt** trên nền tảng Data Lakehouse 5 tầng, kết hợp **giao thức kiểm chứng hiệu năng đầu-cuối** ứng dụng cho bài toán **phát hiện gian lận giao dịch tài chính**, nhằm giảm mạnh độ trễ chuẩn bị – nạp dữ liệu huấn luyện, triệt tiêu hoàn toàn hiện tượng rò rỉ dữ liệu thời gian (*Data Leakage*) và hình thành nền tảng tái lập mở phục vụ đào tạo, nghiên cứu và ứng dụng thực tế.
+
+Đề tài hướng tới thiết kế, cài đặt tích hợp và kiểm chứng thực nghiệm khung tối ưu hóa xuyên tầng mã nguồn mở `OpenML-LakeOpt` trên nền tảng Data Lakehouse năm tầng, gắn với giao thức đo đạc hiệu năng đầu-cuối cho bài toán phát hiện gian lận giao dịch tài chính. Mục tiêu là rút ngắn đáng kể thời gian chuẩn bị và nạp dữ liệu huấn luyện, loại bỏ hoàn toàn hiện tượng rò rỉ dữ liệu thời gian và hình thành bộ công cụ tái lập mở phục vụ đào tạo, nghiên cứu và triển khai thực tế.
 
 ### 1.2.2. Các mục tiêu cụ thể
-- **Mục tiêu 1 (MT1 — Thiết kế kiến trúc 5 tầng mở và cơ chế truyền gợi ý ngữ nghĩa xuyên tầng):** Xây dựng kiến trúc tích hợp 100% mã nguồn mở trên nền tảng lưu trữ chuẩn S3 (MinIO) và đề xuất cơ chế truyền gợi ý ngữ nghĩa (*Cross-layer Semantic Hinting*) tự động đồng bộ danh sách cột thực dùng, khóa thực thể và cửa sổ thời gian từ lớp ML/Feature Store xuống cấu hình phân vùng, gom tệp nhỏ, Z-Order của Delta Lake và đọc cắt cột/lọc sớm qua DuckDB + Apache Arrow Zero-copy.
-- **Mục tiêu 2 (MT2 — Xây dựng lớp Feature Store chống rò rỉ dữ liệu và đường ống nạp ML tối ưu):** Thiết kế mô-đun *Point-in-Time Join* áp dụng rút gọn *Semijoin*, kiểm tra phân bố phân vị và cơ chế tái sử dụng tập đặc trưng đã vật chất hóa (theo nguyên lý FeathrPO), nối trực tiếp vào đường ống `tf.data` (`AUTOTUNE`, `prefetch`, bộ nhớ đệm chia sẻ liên tác vụ), đảm bảo **0% rò rỉ dữ liệu tương lai** và đặt mục tiêu rút ngắn **40%–60%** tổng thời gian tạo và nạp tập huấn luyện so với đường ống Spark + Parquet tuần tự cơ sở.
-- **Mục tiêu 3 (MT3 — Thiết lập Giao thức và Bộ kiểm chứng đầu-cuối 5 bước tăng dần):** Xây dựng quy trình thực nghiệm đối chứng tăng dần (*5-Step Ablation Benchmark*) trên cùng hạ tầng đối với hai tập dữ liệu phát hiện gian lận tài chính (**PaySim** 6,36 triệu giao dịch và **TPCx-AI UC10** ở các mức quy mô SF1–SF10); định lượng đầy đủ thời gian thực thi (Trung vị, P95), thông lượng I/O, CPU/RAM và chất lượng mô hình phân loại (**PR-AUC, ROC-AUC, F1-Score**).
-- **Mục tiêu 4 (MT4 — Đánh giá đánh đổi, đóng gói sản phẩm mở và xác lập lộ trình phát triển):** Hệ thống hóa các sự đánh đổi kỹ thuật và điều kiện biên giữa 5 tầng, đóng gói hoàn chỉnh kho mã nguồn mở `OpenML-LakeOpt` tái lập 100%, chuẩn bị công bố ít nhất **01 bài báo khoa học** và đề xuất lộ trình phát triển 03 giai đoạn hướng tới *AI-Ready Lakehouse* (tối ưu chi phí tự động, hỗ trợ dữ liệu đa phương thức/Vector RAG và triển khai phân tán thời gian thực).
+
+- Mục tiêu 1, ký hiệu MT1: Thiết kế kiến trúc năm tầng mã nguồn mở trên MinIO chuẩn S3 và cơ chế truyền gợi ý ngữ nghĩa xuyên tầng (Cross-layer Semantic Hinting) để đồng bộ danh sách cột thực dùng, khóa thực thể và cửa sổ thời gian từ lớp ML xuống phân vùng, gom tệp nhỏ, Z-Order của Delta Lake và lớp quét Parquet qua DuckDB cùng Apache Arrow Zero-copy.
+- Mục tiêu 2, ký hiệu MT2: Xây dựng Feature Store chống rò rỉ dữ liệu thực thi Point-in-Time Join áp dụng Semijoin, kiểm tra phân vị và tái sử dụng đặc trưng vật chất hóa theo nguyên lý FeathrPO, nối thẳng sang `tf.data` có `AUTOTUNE` và bộ nhớ đệm chia sẻ, bảo đảm 0% rò rỉ tương lai và giảm 40% đến 60% thời gian chuẩn bị, nạp tập huấn luyện so với Spark và Parquet tuần tự.
+- Mục tiêu 3, ký hiệu MT3: Thiết lập bộ kiểm chứng đầu-cuối năm bước tăng dần trên Docker cho hai tập PaySim và TPCx-AI UC10, đo thời gian trung vị, P95, thông lượng vào ra, CPU, RAM và chất lượng phân loại theo PR-AUC, ROC-AUC, F1-Score.
+- Mục tiêu 4, ký hiệu MT4: Hệ thống hóa các đánh đổi kỹ thuật giữa năm tầng, đóng gói kho mã nguồn mở `OpenML-LakeOpt` tái lập 100%, gửi đăng ít nhất 01 bài báo khoa học và xác lập lộ trình mở rộng ba giai đoạn.
 
 ## 1.3. Đối tượng, phạm vi và câu hỏi nghiên cứu
 
-- **Đối tượng nghiên cứu:** Chuỗi kiến trúc 5 tầng của hạ tầng cung cấp dữ liệu học máy trên Data Lakehouse đám mây; cơ chế tối ưu hóa tương tác xuyên tầng (`OpenML-LakeOpt`); và giao thức kiểm chứng hiệu năng đầu-cuối trên bài toán phát hiện gian lận giao dịch tài chính.
-- **Phạm vi công nghệ và dữ liệu:** Tập trung hoàn toàn vào hệ sinh thái mã nguồn mở tái lập được bằng Docker (MinIO, Apache Parquet, Delta Lake, DuckDB, Apache Arrow, Python Feature Store, TensorFlow `tf.data`, LightGBM/XGBoost/MLP) và dữ liệu bảng chuỗi thời gian giao dịch tài chính (*PaySim* 6,36 triệu bản ghi, *TPCx-AI UC10* SF1–SF10).
-- **Phạm vi thời gian và nguồn lực triển khai:** Kế hoạch thực hiện trải dài trong **08 tháng** (*12/2026 – 07/2027*) trên nền tảng hạ tầng container mã nguồn mở (`0` đồng bản quyền phần mềm) với tổng dự trù kinh phí **3.000.000 đồng**, tận dụng máy trạm cá nhân và phòng thực hành Khoa Công nghệ Thông tin – Trường Đại học Sài Gòn.
-- **Ba câu hỏi nghiên cứu xuyên suốt:**
-  - **RQ1:** Các điểm nghẽn hiệu năng dịch chuyển như thế nào qua năm tầng hạ tầng dữ liệu học máy (từ định dạng tệp cột, bảng ACID, động cơ truy vấn, kho đặc trưng đến đường ống nạp GPU/TPU) và đâu là các khoảng trống khi tích hợp đồng thời cả năm tầng?
-  - **RQ2:** Làm thế nào cơ chế truyền gợi ý ngữ nghĩa xuyên tầng kết hợp trao đổi bộ nhớ không sao chép (*Arrow Zero-copy*), tối ưu *Point-in-Time Join* và bộ nhớ đệm chia sẻ trong khung `OpenML-LakeOpt` giải quyết đồng thời bài toán hiệu năng, tính tái lập mở và 0% rò rỉ dữ liệu?
-  - **RQ3:** Cần thiết kế giao thức kiểm chứng đầu-cuối như thế nào để cô lập công bằng hiệu quả từng tầng dưới Định luật Amdahl, cân bằng các đánh đổi kỹ thuật và định hướng phát triển hạ tầng sang kỷ nguyên AI/LLM?
+Đối tượng nghiên cứu là chuỗi kiến trúc năm tầng của hạ tầng dữ liệu học máy trên Data Lakehouse đám mây, cơ chế tối ưu hóa xuyên tầng trong `OpenML-LakeOpt` và giao thức kiểm chứng hiệu năng đầu-cuối cho phát hiện gian lận tài chính.
 
-## 1.4. Danh mục công trình nền tảng và phân công nhiệm vụ nhóm
+Về công nghệ và dữ liệu, đề tài dùng hệ sinh thái mã nguồn mở đóng gói Docker gồm MinIO, Parquet, Delta Lake, DuckDB, Apache Arrow, Feature Store Python, TensorFlow `tf.data` và các mô hình LightGBM, XGBoost, MLP trên tập PaySim 6,36 triệu giao dịch và TPCx-AI UC10 mức SF1 đến SF10.
 
-Toàn bộ công việc khảo cứu nền tảng, thiết kế phương pháp đề xuất `OpenML-LakeOpt`, tái lập trực quan hóa tối giản và thiết kế giao thức kiểm chứng được phân công rõ cho bốn thành viên lớp `DCT123C4`:
+Về thời gian và tổ chức thực hiện, đề tài triển khai trong 08 tháng, từ 12/2026 đến 07/2027, tại Khoa Công nghệ Thông tin, Trường Đại học Sài Gòn theo quy mô đề tài nghiên cứu và phát triển kỹ thuật cấp cơ sở.
 
-| STT | Tầng kiến trúc | Công trình nền tảng (2020–2023) | Chỉ mục & DOI | Thành viên phụ trách & Vai trò trong đề tài |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | Tầng 1: Định dạng tệp cột mở | *BtrBlocks: Efficient Columnar Compression for Data Lakes* — Kuschewski et al., ACM SIGMOD 2023 | CORE A\*, WoS ESCI; DOI: `10.1145/3589263` | Nguyễn Đình Cường (`3123411043`): Khảo cứu Tầng 1, thiết kế tối ưu nén cột/đẩy lọc trên MinIO S3 trong `OpenML-LakeOpt` và lập ma trận đối chiếu. |
-| 2 | Tầng 2 (Trục lõi): Bảng giao dịch ACID | *Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores* — Armbrust et al., PVLDB 2020 | CORE A\*, Scopus Q1, WoS; DOI: `10.14778/3415478.3415560` | Võ Huỳnh Minh Sang (`3123411256`, Nhóm trưởng): Điều phối chung, thiết kế kiến trúc `OpenML-LakeOpt` & cơ chế gợi ý ngữ nghĩa (Tầng 2 & Tầng 5), viết Chương 1, 3, 5. |
-| 3 | Tầng 3: Thực thi truy vấn vector hóa | *Photon: A Fast Query Engine for Lakehouse Systems* — Behm et al., ACM SIGMOD 2022 (*Best Industry Paper*) | CORE A\*, Scopus, WoS CPCI-S; DOI: `10.1145/3514221.3526054` | Châu Quốc Bảo (`3123411024`): Khảo cứu Tầng 3, thiết kế nhánh mã nguồn mở DuckDB + Apache Arrow Zero-copy và chủ trì Giao thức Kiểm chứng 5 bước tăng dần. |
-| 4 | Tầng 4: Kho đặc trưng học máy | *Optimizing Data Pipelines for Machine Learning in Feature Stores* — Liu et al., PVLDB 2023 | CORE A\*, Scopus Q1, WoS; DOI: `10.14778/3625054.3625060` | Nguyễn Hoàng Long (`3123411179`): Khảo cứu Tầng 4, thiết kế mô-đun PIT Join chống rò rỉ dữ liệu cho bài toán gian lận tài chính và chủ trì Chương 4 (Đánh đổi & Lộ trình phát triển). |
-| 5 | Tầng 5: Đường ống nạp dữ liệu ML | *tf.data: A Machine Learning Data Processing Framework* — Murray et al., PVLDB 2021 | CORE A\*, Scopus Q1, WoS; DOI: `10.14778/3476311.3476374` | Võ Huỳnh Minh Sang (`3123411256`, Nhóm trưởng): Khảo cứu Tầng 5, thiết kế bộ nhớ đệm chia sẻ liên tác vụ cho `tf.data` và chuẩn hóa hệ thống 14 hình tối giản. |
+Ba câu hỏi nghiên cứu dẫn dắt đề tài gồm:
 
-*Ghi chú liên kết:* Bảng trên tóm tắt phân công theo năm công trình nền tảng ở giai đoạn khảo cứu; kế hoạch triển khai 06 gói công việc (`WP1`–`WP6`), phân công lập trình từng mô-đun và chỉ tiêu kết quả mong muốn theo 05 tầng của khung đề xuất `OpenML-LakeOpt` được trình bày chi tiết tại **Mục 3.5, Mục 3.6 và Mục 3.7**.
+- Câu hỏi RQ1: Các điểm nghẽn hiệu năng dịch chuyển như thế nào qua năm tầng hạ tầng dữ liệu học máy và đâu là những khoảng trống khi ghép nối đồng thời cả năm tầng?
+- Câu hỏi RQ2: Cơ chế truyền gợi ý ngữ nghĩa xuyên tầng kết hợp Arrow Zero-copy, tối ưu Point-in-Time Join và bộ nhớ đệm chia sẻ trong `OpenML-LakeOpt` giải quyết đồng thời bài toán hiệu năng, tính tái lập mở và yêu cầu 0% rò rỉ dữ liệu như thế nào?
+- Câu hỏi RQ3: Giao thức kiểm chứng đầu-cuối cần được thiết kế ra sao để cô lập công bằng tác động của từng tầng dưới Định luật Amdahl, cân bằng các đánh đổi kỹ thuật và định hướng phát triển cho giai đoạn tiếp theo?
 
 ---
 
-# CHƯƠNG 2: TỔNG QUAN TÀI LIỆU VÀ XÁC ĐỊNH KHOẢNG TRỐNG NGHIÊN CỨU
+# CHƯƠNG 2: TỔNG QUAN NGHIÊN CỨU VÀ KHOẢNG TRỐNG KỸ THUẬT
 
-Chương 2 tổng quan có chọn lọc năm công trình quốc tế đỉnh cao theo từng tầng kiến trúc kết hợp đánh giá bối cảnh nghiên cứu trong nước, từ đó làm rõ bốn khoảng trống nghiên cứu tạo tiền đề trực tiếp cho phương pháp đề xuất ở Chương 3.
+## 2.1. Tầng 1: Định dạng tệp cột mở và nén nhẹ với BtrBlocks
 
-## 2.1. Tầng 1 — Định dạng tệp cột mở và nén nhẹ: BtrBlocks (SIGMOD 2023)
+Công trình *"BtrBlocks: Efficient Columnar Compression for Data Lakes"* do Maximilian Kuschewski, David Sauerwein, Adnan Alhomssi và Viktor Leis thuộc TU Munich và FAU, Đức, công bố tháng 6/2023 trên *Proceedings of the ACM on Management of Data (PACMMOD)*, Tập 1, Số 2, Bài 118, trang `118:1–118:26`, `Online ISSN: 2836-6573`, DOI: `10.1145/3589263`. Ấn phẩm nằm trong Web of Science Core Collection nhóm ESCI và kế thừa xếp hạng CORE A\* của hội nghị ACM SIGMOD.
 
-### 2.1.1. Thông tin ấn phẩm và minh chứng chỉ mục
-Công trình *"BtrBlocks: Efficient Columnar Compression for Data Lakes"* do bốn tác giả Maximilian Kuschewski, David Sauerwein, Adnan Alhomssi và Viktor Leis (TU Munich và FAU, Đức) công bố tháng 6/2023 trên *Proceedings of the ACM on Management of Data (PACMMOD)*, Tập 1, Số 2, Bài 118, trang `118:1–118:26` (`Online ISSN: 2836-6573`, DOI: `10.1145/3589263`). Ấn phẩm được lập chỉ mục chính thức trong Web of Science Core Collection (ESCI) và kế thừa hạng CORE A\* của hội nghị ACM SIGMOD.
+Trên hạ tầng mạng 100 Gbps dùng AWS `c5n.18xlarge`, Apache Parquet bị nghẽn CPU khi giải nén Snappy hoặc Zstd và tốn tới 3 lượt HTTP GET tuần tự cho mỗi cột do đặt siêu dữ liệu ở đuôi tệp. Khảo sát bộ chuẩn Public BI Benchmark gồm 43 bảng, 2.451 cột với 119,5 GB dữ liệu, BtrBlocks đề xuất khung nén đệ quy đa tầng (Cascading Compression) tối đa ba tầng chuyên biệt cho `Double`, `String` và `Integer` để đưa dữ liệu về mảng số nguyên khai thác `SIMD-FastPFOR`, `SIMD-FastBP128` và `RLE`. Hệ thống chọn lược đồ nén bằng lấy mẫu phân tầng 1% gồm `10 × 64` phần tử trên mỗi khối 64.000 dòng, chỉ tốn 1,2% CPU với độ lệch tỷ lệ nén 3,3%, kết hợp mã hóa số thực Pseudodecimal, nén chuỗi Dict cùng FSST và nguyên tắc tách rời siêu dữ liệu (Orthogonal Metadata) giải nén theo lô bằng AVX2.
 
-### 2.1.2. Cơ chế kỹ thuật cốt lõi và kết quả thực nghiệm
-Trên hạ tầng mạng đám mây 100 Gbps (AWS `c5n.18xlarge`), Apache Parquet bị nghẽn CPU khi giải nén Snappy/Zstd và tốn tới 3 lượt HTTP GET tuần tự cho mỗi cột do nhúng siêu dữ liệu ở đuôi tệp (*footer*). Dựa trên khảo sát Public BI Benchmark (43 bảng, 2.451 cột, 119,5 GB), BtrBlocks đề xuất bốn trụ cột kỹ thuật:
-1. Khung nén đệ quy đa tầng (*Cascading Compression*) tối đa 3 tầng chuyên biệt theo kiểu dữ liệu (`Double`, `String`, `Integer`), biến đổi dữ liệu phức tạp về mảng số nguyên để tận dụng `SIMD-FastPFOR`, `SIMD-FastBP128` và `RLE`.
-2. Chọn lược đồ bằng lấy mẫu phân tầng 1% (`10 × 64` phần tử trên mỗi khối 64.000 dòng), chỉ tốn 1,2% CPU nhưng đạt tỷ lệ nén sát mức tối ưu lý thuyết (chênh lệch 3,3%).
-3. Mã hóa số thực thập phân *Pseudodecimal Encoding* và nén chuỗi *Dict + FSST* hỗ trợ truy cập ngẫu nhiên nhanh.
-4. Nguyên tắc tách rời siêu dữ liệu (*Orthogonal Metadata*) loại bỏ footer trong khối nén và giải nén hàng loạt bằng tập lệnh vector AVX2.
+Trên năm tập Public BI đọc từ Amazon S3, BtrBlocks đạt thông lượng nén $T_c = 86,2\text{ Gbps}$, tiệm cận giới hạn phần cứng 91 Gbps, băng thông giải nén gốc $T_u = 174,6\text{ GB/s}$ và chi phí `$0,97` cho 10 lượt quét, tương đương `10,31` lượt trên mỗi đô la. Kết quả này nhanh hơn 3,48 lần về $T_c$ và 2,22 lần về $T_u$ so với Parquet dùng Zstd đạt `24,8 Gbps`, nhanh hơn 2,60 lần so với Parquet dùng Snappy đạt `33,2 Gbps` và rẻ hơn 1,8 đến 2,6 lần. Tuy vậy, BtrBlocks gặp rào cản tương thích vì Delta Lake và các thư viện ML Python mặc định gắn với Apache Parquet, đồng thời giải nén khối 64.000 dòng chưa thuận lợi cho truy vấn điểm. Do đó, đề cương kế thừa nguyên lý nén nhẹ và đẩy phép chiếu, lọc sớm của BtrBlocks nhưng triển khai trên Apache Parquet để giữ tương thích hoàn toàn với Delta Lake.
 
-Trên 5 tập dữ liệu Public BI đọc từ Amazon S3, BtrBlocks đạt thông lượng nén $T_c = 86,2\text{ Gbps}$ (tiệm cận ngưỡng phần cứng 91 Gbps), băng thông giải nén gốc $T_u = 174,6\text{ GB/s}$ và chi phí `$0,97` cho 10 lượt quét (`10,31` lượt/$) — nhanh hơn 3,48× về $T_c$ (2,22× về $T_u$) so với Parquet+Zstd (`24,8 Gbps`, `5,88` lượt/$), nhanh hơn 2,60× so với Parquet+Snappy (`33,2 Gbps`, `5,75` lượt/$) và rẻ hơn 1,8×–2,6×.
+![Hình 2.1: Thông lượng quét S3 và hiệu quả chi phí của BtrBlocks so với Parquet, tái tạo từ Figure 1 và Table 5 của SIGMOD 2023](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_2_BtrBlocks_S3Scan.png>)
 
-![Hình 2.1: Cây quyết định mã hóa đệ quy của BtrBlocks — Tái tạo từ Figure 3 (SIGMOD 2023)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_1_BtrBlocks_CayNen.png>)
+## 2.2. Tầng 2: Tầng bảng giao dịch ACID với Delta Lake
 
-![Hình 2.2: Thông lượng quét S3 và hiệu quả chi phí của BtrBlocks so với Parquet — Tái tạo từ Figure 1 & Table 5 (SIGMOD 2023)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_2_BtrBlocks_S3Scan.png>)
+Bài báo *"Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores"* do nhóm 21 tác giả từ Databricks, UC Berkeley, Stanford và CWI Amsterdam gồm Michael Armbrust, Tathagata Das, Reynold Xin, Peter Boncz, Ali Ghodsi, Matei Zaharia và cộng sự công bố tháng 8/2020 trên *PVLDB*, Tập 13, Số 12, trang `3411–3424`, `ISSN: 2150-8097`, DOI: `10.14778/3415478.3415560`. Ấn phẩm đạt hạng Scopus Q1 với Source ID `21100199855`, có mặt trên Web of Science và xếp hạng CORE A\*.
 
-### 2.1.3. Hạn chế và liên hệ với bài toán đề xuất
-BtrBlocks chứng minh giá trị của nén nhẹ hướng SIMD và tách rời siêu dữ liệu, nhưng gặp rào cản tương thích hệ sinh thái lớn do Delta Lake/Spark/Python ML mặc định dựa vào Apache Parquet; đồng thời giải nén theo khối 64.000 dòng kém tối ưu cho truy vấn điểm và chưa được kiểm chứng trong đường ống ML hoàn chỉnh.
+Delta Lake khắc phục tình trạng thiếu giao dịch ACID, hỏng bảng khi ghi lỗi và thao tác liệt kê tệp `LIST` chậm trên hồ dữ liệu truyền thống bằng nhật ký giao dịch phi máy chủ `_delta_log` lưu chuỗi tệp JSON kèm Checkpoint Parquet sau mỗi 10 giao dịch. Kết hợp với cơ chế kiểm soát đồng thời lạc quan (Optimistic Concurrency Control, viết tắt OCC), hệ thống bảo đảm mức cô lập Snapshot Isolation và Serializable. Ở tầng tối ưu truy vấn và vòng đời dữ liệu, Delta Lake tích hợp thống kê `min/max` để bỏ qua tệp không liên quan (Data Skipping), lệnh gom tệp nhỏ `OPTIMIZE`, phân cụm đa chiều Z-Order, du hành thời gian (Time Travel) giúp tái lập đúng phiên bản tập huấn luyện và kiến trúc Medallion qua ba lớp Bronze, Silver và Gold.
 
----
+Trên bài đo TPC-DS 1 TB Power Test chạy trên cụm AWS gồm 1 Driver và 8 Worker `i3.2xlarge`, Delta Lake hoàn thành trong 0,93 giờ, nhanh hơn 1,55 lần và giảm 35,4% thời gian so với 1,44 giờ của 3rd-Party Spark Parquet, đồng thời nhanh hơn 4,04 lần và giảm 75,3% thời gian so với 3,76 giờ của 3rd-Party Presto. Hạn chế còn lại là Delta Lake vẫn phụ thuộc vào tệp Parquet mặc định, dễ xung đột OCC khi nhiều luồng ghi nhỏ xảy ra đồng thời và chưa tự động căn chỉnh phân vùng hay Z-Order theo nhu cầu truy xuất của đường ống học máy phía trên.
 
-## 2.2. Tầng 2 (Trục lõi) — Tầng bảng giao dịch ACID: Delta Lake (PVLDB 2020)
+![Hình 2.2: Kiến trúc đường ống Medallion trên tầng bảng ACID Delta Lake, tái tạo từ Figure 1 của PVLDB 2020](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_3_DeltaLake_Medallion.png>)
 
-### 2.2.1. Thông tin ấn phẩm và minh chứng chỉ mục
-Bài báo *"Delta Lake: High-Performance ACID Table Storage over Cloud Object Stores"* do nhóm 21 tác giả từ Databricks, UC Berkeley, Stanford và CWI Amsterdam (Michael Armbrust, Tathagata Das, Reynold Xin, Peter Boncz, Ali Ghodsi, Matei Zaharia và cộng sự) công bố tháng 8/2020 trên *PVLDB*, Tập 13, Số 12, trang `3411–3424` (`ISSN: 2150-8097`, DOI: `10.14778/3415478.3415560`). Ấn phẩm thuộc Scopus Q1 (Source ID `21100199855`), Web of Science và đạt hạng CORE A\*.
+## 2.3. Tầng 3: Động cơ thực thi truy vấn vector hóa với Photon
 
-### 2.2.2. Cơ chế kỹ thuật cốt lõi và kết quả thực nghiệm
-Delta Lake khắc phục tình trạng thiếu ACID, hỏng bảng khi ghi lỗi và thao tác liệt kê tệp (`LIST`) chậm của hồ dữ liệu truyền thống bằng ba cơ chế:
-1. Nhật ký giao dịch phi máy chủ (`_delta_log`) lưu tuần tự các tệp JSON (`000000.json`, ...) kèm tệp Checkpoint Parquet mỗi 10 giao dịch.
-2. Kiểm soát đồng thời lạc quan (*Optimistic Concurrency Control — OCC*) dựa trên thao tác ghi nguyên tử giúp bảo đảm *Snapshot Isolation* và *Serializable*.
-3. Tối ưu truy vấn và quản trị vòng đời dữ liệu qua thống kê `min/max` (*Data Skipping*), gom tệp nhỏ (`OPTIMIZE`), phân cụm đa chiều (*Z-Order Clustering*), du hành thời gian (*Time Travel*) phục vụ tái lập tập huấn luyện ML, và mô hình *Medallion* (Bronze → Silver → Gold).
+Bài báo *"Photon: A Fast Query Engine for Lakehouse Systems"* do 24 tác giả tại Databricks gồm Alexander Behm, Shoumik Palkar, Reynold Xin, Matei Zaharia và cộng sự công bố tại *ACM SIGMOD '22*, trang `2326–2339`, DOI: `10.1145/3514221.3526054`, đạt giải *SIGMOD 2022 Industry Best Paper Award*. Hội nghị xếp hạng CORE A\*, lập chỉ mục trong Scopus và Web of Science CPCI-S.
 
-Trên bài đo TPC-DS 1 TB Power Test (AWS `1 Driver + 8 Worker i3.2xlarge`), Delta Lake hoàn thành trong 0,93 giờ — nhanh hơn 1,55× (giảm 35,4% thời gian) so với 3rd-Party Spark Parquet (1,44 giờ) và nhanh hơn 4,04× (giảm 75,3%) so với 3rd-Party Presto (3,76 giờ).
+Khi Delta Lake cắt giảm mạnh thao tác đọc đĩa, điểm nghẽn chuyển sang chi phí CPU và bộ thu gom rác của máy ảo JVM trên Spark SQL. Photon xây dựng động cơ thực thi vector hóa viết thuần bằng C++ khai thác tập lệnh SIMD và nhúng trong Executor của Databricks Runtime. Động cơ dùng mô hình thông dịch theo lô cột `Column Batch + Position List` kết hợp C++ template biên dịch sẵn, bảng băm vector hóa ba pha, thích nghi vi mô cấp batch với Adaptive Join Compaction, all-ASCII SIMD và Adaptive Shuffle Encoding, cùng cơ chế triển khai từng phần (Partial Rollout) truyền con trỏ `OffHeapColumnVector` qua Zero-copy JNI chỉ tốn 23 ns hay 0,06% tổng thời gian.
 
-![Hình 2.3: Kiến trúc đường ống Medallion trên tầng bảng ACID Delta Lake — Tái tạo từ Figure 1 (PVLDB 2020)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_3_DeltaLake_Medallion.png>)
+Trên bộ chuẩn TPC-H quy mô SF=3000, Photon tăng tốc trung bình 4,0 lần, cao nhất tới 23 lần ở truy vấn Q1 và lập kỷ lục kiểm toán TPC-DS 100 TB. Riêng truy vấn TPC-DS Q24 trên cụm 16 nút, bật Adaptive Join Compaction rút thời gian từ 120 giây xuống 76 giây, nhanh hơn 1,55 lần so với mức 118 giây của Databricks Runtime mặc định. Trở ngại lớn nhất của Photon là mã nguồn đóng thương mại độc quyền trên Databricks và việc phải quay về JVM khi gặp hàm Python UDF cho học máy. Vì vậy, đề cương thay thế vai trò thực thi vector hóa C++ và SIMD này bằng động cơ mã nguồn mở DuckDB cùng Apache Arrow Zero-copy.
 
-![Hình 2.4: Thời gian thực thi TPC-DS 1 TB Power Test — Tái tạo từ Figure 6 (PVLDB 2020)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_4_DeltaLake_TPCDS.png>)
+![Hình 2.3: Kiến trúc động cơ vector hóa Photon tích hợp trong Databricks Runtime, tái tạo từ Figure 1 của SIGMOD 2022](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_6_Photon_Arch.png>)
 
-![Hình 2.5: Hệ số tăng tốc và tỷ lệ thời gian cắt giảm của Delta Lake so với Presto (TPC-DS 1 TB)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_5_DeltaLake_Speedup.png>)
+## 2.4. Tầng 4: Kho đặc trưng học máy với FeathrPO
 
-### 2.2.3. Hạn chế và liên hệ với bài toán đề xuất
-Delta Lake đặt nền móng vững chắc cho quản trị bảng ACID và *Time Travel*, nhưng vẫn lệ thuộc vào tệp Parquet cũ, chịu xung đột OCC khi nhiều luồng ghi nhỏ diễn ra đồng thời, và chưa tự động căn chỉnh khóa phân vùng/Z-Order theo nhu cầu truy xuất của đường ống học máy phía trên.
+Công trình *"Optimizing Data Pipelines for Machine Learning in Feature Stores"* do nhóm 10 tác giả tại Microsoft Gray Systems Lab gồm Rui Liu, Kwanghyun Park, Fotis Psallidas, Jesús Camacho-Rodríguez và cộng sự công bố tháng 8/2023 trên *PVLDB*, Tập 16, Số 13, trang `4230–4239`, DOI: `10.14778/3625054.3625060`. Công trình đạt Scopus Q1, Web of Science và hạng CORE A\*.
 
----
+Trong quy trình MLOps, phép ghép theo mốc thời gian Point-in-Time Join bắt buộc mỗi nhãn tại $t_{\text{obs}}$ chỉ ghép với đặc trưng mới nhất tại $t_{\text{feat}} \le t_{\text{obs}}$ để tuyệt đối không gây rò rỉ dữ liệu tương lai, nhưng lại tạo lưu lượng xáo trộn mạng rất lớn. FeathrPO bổ sung lớp tối ưu không xâm lấn vào kho đặc trưng Feathr dựa trên ba trụ cột: mô hình chi phí dùng KLL Sketches đạt độ chính xác ước lượng 96,84% đến 99,73% so với 89,61% đến 92,19% của Spark; cơ chế Matcher và Rewriter chỉ tính lại phần chênh lệch (delta) kết hợp rút gọn Semijoin theo khoảng `[min_ts, max_ts]`; và thuật toán chọn bố cục phân vùng thời gian bằng quy hoạch nguyên nhị phân (Binary Integer Programming, viết tắt BIP) giải trong 6 đến 7 giây bằng Google OR-Tools.
 
-## 2.3. Tầng 3 — Động cơ thực thi truy vấn vector hóa: Photon (SIGMOD 2022)
+Trên bốn tập dữ liệu `TPCx-AI UC7`, `TPCx-AI UC10`, `Kaggle-Favorita` và `Kaggle-eCommerce`, FeathrPO tăng tốc tới 3,00 lần ở bài toán phát hiện gian lận tài chính `TPCx-AI UC10` và 2,50 lần với thuật toán Union Merge, duy trì mức cải thiện 1,3 đến 2,3 lần từ SF1 đến SF100. Hạn chế của FeathrPO là mới can thiệp ở tầng kế hoạch logic của Spark JVM nên chưa tận dụng động cơ C++ và Arrow Zero-copy, còn việc vật chất hóa đặc trưng vẫn cấu hình thủ công và chưa nối thẳng sang `tf.data`.
 
-### 2.3.1. Thông tin ấn phẩm và minh chứng chỉ mục
-Bài báo *"Photon: A Fast Query Engine for Lakehouse Systems"* do 24 tác giả thuộc Databricks (Alexander Behm, Shoumik Palkar, Reynold Xin, Matei Zaharia và cộng sự) công bố tại *ACM SIGMOD '22* (trang `2326–2339`, DOI: `10.1145/3514221.3526054`), đạt giải *SIGMOD 2022 Industry Best Paper Award*. Hội nghị đạt hạng CORE A\*, lập chỉ mục trong Scopus và Web of Science CPCI-S.
+![Hình 2.4: Hệ số cải thiện hiệu năng PIT Join của FeathrPO trên bốn tập dữ liệu, tái tạo từ Figure 12 của PVLDB 2023](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_9_FeathrPO_Speedup.png>)
 
-### 2.3.2. Cơ chế kỹ thuật cốt lõi và kết quả thực nghiệm
-Khi I/O được Delta Lake cắt giảm mạnh, nút thắt dịch chuyển sang chi phí CPU và thu gom rác (GC) của máy ảo JVM trên Spark SQL. Photon xây dựng nhân thực thi vector hóa viết thuần bằng C++ (SIMD) nhúng trong Executor của Databricks Runtime với bốn kỹ thuật chính:
-1. Thông dịch vector hóa theo lô cột (`Column Batch + Position List`) dùng C++ template biên dịch để loại bỏ rẽ nhánh và tận dụng SIMD.
-2. Bảng băm vector hóa ba pha tách riêng băm theo lô, nạp con trỏ song song và so sánh khóa.
-3. Thích nghi vi mô cấp batch ở thời điểm chạy (*Adaptive Join Compaction*, cờ *all-ASCII SIMD*, *Adaptive Shuffle Encoding*).
-4. Triển khai từng phần (*Partial Rollout*) truyền con trỏ `OffHeapColumnVector` qua Zero-copy JNI chỉ tốn 23 ns (0,06% tổng thời gian).
+## 2.5. Tầng 5: Đường ống nạp dữ liệu huấn luyện với tf.data
 
-Trên TPC-H SF=3000, Photon đạt tăng tốc trung bình 4,0× (đỉnh 23× ở Q1) và lập kỷ lục kiểm toán TPC-DS 100 TB. Trên truy vấn TPC-DS Q24 (cụm 16 nút), bật *Adaptive Join Compaction* cắt giảm thời gian từ 120 giây (không nén) xuống 76 giây — nhanh hơn 1,55× so với DBR (118 giây).
+Bài báo *"tf.data: A Machine Learning Data Processing Framework"* do bốn tác giả Derek G. Murray, Jiří Šimša, Ana Klimovic và Ihor Indyk tại Google công bố tháng 8/2021 trên *PVLDB*, Tập 14, Số 12, trang `2945–2958`, DOI: `10.14778/3476311.3476374`. Ấn phẩm thuộc Scopus Q1, Web of Science và đạt hạng CORE A\*.
 
-![Hình 2.6: Kiến trúc động cơ vector hóa Photon tích hợp trong Databricks Runtime — Tái tạo từ Figure 1 (SIGMOD 2022)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_6_Photon_Arch.png>)
+Khảo sát hàng triệu tác vụ huấn luyện tại Google cho thấy 30% tổng thời gian tính toán tiêu tốn cho đường ống đầu vào và 75% tác vụ có dung lượng sau tiền xử lý nhỏ hơn dữ liệu thô đọc qua mạng. Hệ thống `tf.data` kết hợp ba lớp tối ưu: song song hóa phần mềm bằng `interleave`, `map(num_parallel_calls)` và `prefetch` kèm đọc phi tất định; tối ưu đồ thị tĩnh qua Grappler để gộp toán tử `map + batch`, `map + map`, `map + filter` và vector hóa phép biến đổi; cùng cơ chế tối ưu động `AUTOTUNE` duyệt hai chiều cây Iterator, mô hình hóa bằng hàng đợi M/M/1/k với xác suất rỗng $p_{\text{empty}}$ và giải bằng Gradient Descent.
 
-![Hình 2.7: Hiệu quả Adaptive Join Compaction trên TPC-DS Q24 — Tái tạo từ Figure 9 (SIGMOD 2022)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_7_Photon_Q24.png>)
+Trên bộ chuẩn MLPerf cấu hình `8×TPUv3`, `tf.data` rút ngắn thời gian hội tụ đầu-cuối trung bình 7,0 lần, đạt đỉnh 21,0 lần với ResNet-50 và 22,0 lần với SSD, trong đó `AUTOTUNE` bám sát cấu hình chuyên gia tinh chỉnh thủ công trong phạm vi dưới 1% ở 4 trên 5 bài chuẩn. Dù bộ đo gốc thực hiện trên bài toán thị giác máy tính và xử lý ngôn ngữ, cơ chế song song hóa `interleave`, `map`, `prefetch` và tự tinh chỉnh `AUTOTUNE` áp dụng trực tiếp cho đường ống nạp lô tensor dữ liệu bảng trong phát hiện gian lận tài chính. Hai giới hạn lớn còn tồn tại là `tf.data` chưa tự động đẩy phép chiếu cột, lọc hàng xuống tầng lưu trữ Lakehouse và chưa có sẵn bộ nhớ đệm chia sẻ giữa các lượt dò siêu tham số liên tiếp.
 
-### 2.3.3. Hạn chế và liên hệ với bài toán đề xuất
-Hạn chế lớn nhất của Photon là mã nguồn đóng thương mại độc quyền trên Databricks, khiến cộng đồng học thuật và sinh viên không thể tái lập độc lập; đồng thời động cơ phải chuyển về JVM chậm khi gặp UDF Python ML. Trong khung đề xuất `OpenML-LakeOpt` (Chương 3), nhóm thay thế vai trò thực thi vector hóa C++/SIMD này bằng động cơ mã nguồn mở **DuckDB** kết hợp chuẩn trao đổi bộ nhớ không sao chép **Apache Arrow**.
+![Hình 2.5: Hệ số tăng tốc huấn luyện đầu-cuối của tf.data trên bộ chuẩn MLPerf, tái tạo từ Figure 8 của PVLDB 2021](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_11_tfdata_MLPerf.png>)
 
----
+## 2.6. Tình hình nghiên cứu trong nước, bảng đối chiếu và bốn khoảng trống kỹ thuật
 
-## 2.4. Tầng 4 — Kho đặc trưng học máy: FeathrPO (PVLDB 2023)
+Tại Việt Nam, tốc độ phát triển của thanh toán điện tử và ngân hàng số làm tăng mạnh nhu cầu xử lý dữ liệu giao dịch quy mô lớn cho bài toán phát hiện gian lận. Tuy nhiên, khảo sát các công trình tại hội nghị trong nước như FAIR, RIVF, NICS và thực tế triển khai cho thấy hai mảng vẫn tách rời. Nhánh thuật toán học máy thường huấn luyện trên tệp CSV tĩnh cỡ nhỏ, ít xử lý giao dịch ACID và nguy cơ rò rỉ dữ liệu chuỗi thời gian. Ngược lại, nhánh hạ tầng Dữ liệu lớn mới dừng ở thu thập và lưu trữ phục vụ báo cáo BI mà thiếu lớp Feature Store chống rò rỉ dữ liệu và tối ưu nạp huấn luyện.
 
-### 2.4.1. Thông tin ấn phẩm và minh chứng chỉ mục
-Công trình *"Optimizing Data Pipelines for Machine Learning in Feature Stores"* do nhóm 10 tác giả tại Microsoft Gray Systems Lab (Rui Liu, Kwanghyun Park, Fotis Psallidas, Jesús Camacho-Rodríguez và cộng sự) công bố tháng 8/2023 trên *PVLDB*, Tập 16, Số 13, trang `4230–4239` (DOI: `10.14778/3625054.3625060`), thuộc Scopus Q1, Web of Science và CORE A\*.
+Bảng dưới đây đối chiếu năm công trình nền tảng quốc tế và hướng ánh xạ vào khung đề xuất `OpenML-LakeOpt`.
 
-### 2.4.2. Cơ chế kỹ thuật cốt lõi và kết quả thực nghiệm
-Phép toán đắt đỏ và dễ gây sai lệch nhất trong MLOps là ghép theo mốc thời gian *Point-in-Time (PIT) Join*, yêu cầu mỗi nhãn ở thời điểm $t_{\text{obs}}$ chỉ được ghép với đặc trưng mới nhất tại $t_{\text{feat}} \le t_{\text{obs}}$ để phòng tránh tuyệt đối lỗi rò rỉ dữ liệu (*Data Leakage*). FeathrPO bổ sung lớp tối ưu không xâm lấn vào Feature Store Feathr gồm ba trụ cột:
-1. Mô hình chi phí nhận biết bố cục dùng *KLL Sketches* (độ chính xác ước lượng 96,84%–99,73%, vượt Spark 89,61%–92,19%) giúp tránh suy thoái khi độ chọn lọc cao.
-2. Tái sử dụng tính toán (*Matcher/Rewriter*) chỉ tính phần chênh lệch (*delta*) kết hợp rút gọn *Semijoin* theo khoảng `[min_ts, max_ts]` để cắt giảm *shuffle*.
-3. Chọn bố cục phân vùng thời gian tự động bằng Quy hoạch Nguyên Nhị phân (BIP, giải bằng Google OR-Tools trong 6–7 giây).
+| Tiêu chí so sánh | Tầng 1: BtrBlocks | Tầng 2: Delta Lake | Tầng 3: Photon | Tầng 4: FeathrPO | Tầng 5: tf.data |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Ấn phẩm và xếp hạng | ACM SIGMOD 2023, WoS ESCI, CORE A\* | PVLDB 2020, Scopus Q1, WoS, CORE A\* | ACM SIGMOD 2022, Best Industry Paper, CORE A\* | PVLDB 2023, Scopus Q1, WoS, CORE A\* | PVLDB 2021, Scopus Q1, WoS, CORE A\* |
+| Nút thắt giải quyết | Parquet giải nén chậm trên mạng 100 Gbps | Object Store thiếu ACID, tệp nhỏ, LIST chậm | Chi phí CPU, JVM và GC của Spark SQL | PIT Join chậm, shuffle lớn, tính lặp đặc trưng | Nghẽn CPU tiền xử lý làm GPU, TPU nhàn rỗi |
+| Kỹ thuật cốt lõi | Nén đệ quy ≤ 3 tầng, lấy mẫu 1%, FSST, AVX2 | `_delta_log`, OCC, Data Skipping, Z-Order, Time Travel | C++ vector hóa SIMD, Adaptive Join Compaction, JNI | KLL sketches, tái sử dụng delta, Semijoin, BIP | `Dataset`/`Iterator`, Grappler fusion, `AUTOTUNE` |
+| Kết quả định lượng | $T_c = 86,2\text{ Gbps}$, nhanh 2,6× đến 3,5× Parquet | Nhanh 1,55× Spark Parquet, 4,04× Presto trên TPC-DS 1 TB | TB 4,0× TPC-H, đỉnh 23× Q1, kỷ lục TPC-DS 100 TB | Tăng tốc 1,4× đến 3,00× trên `TPCx-AI UC10` | Tăng tốc hội tụ TB 7,0×, đỉnh 21× đến 22× |
+| Ánh xạ vào `OpenML-LakeOpt` | Parquet nén nhẹ, đẩy phép chiếu và lọc sớm trên MinIO | Tầng bảng Delta Lake căn chỉnh Z-Order theo gợi ý ML | Thay thế mở bằng DuckDB C++/SIMD và Arrow Zero-copy | Mô-đun PIT Join Semijoin và tái sử dụng 0% rò rỉ | `tf.data` bật `AUTOTUNE` và bộ nhớ đệm chia sẻ |
 
-Trên 4 tập dữ liệu (`TPCx-AI UC7`, `TPCx-AI UC10`, `Kaggle-Favorita`, `Kaggle-eCommerce`), FeathrPO đạt tăng tốc lên tới 3,00× ở bài toán phát hiện gian lận tài chính `TPCx-AI UC10` (và 2,50× với thuật toán *Union Merge*), duy trì 1,3×–2,3× khi mở rộng quy mô từ SF1 đến SF100.
+![Hình 2.6: Tổng hợp định lượng hiệu quả cải thiện từ năm công trình nền tảng trên các mốc đối chứng riêng](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_3_3_TongHop_5Tang.png>)
 
-![Hình 2.8: Kiến trúc tích hợp các mô-đun tối ưu của FeathrPO trong Feathr — Tái tạo từ Figure 8 (PVLDB 2023)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_8_FeathrPO_Arch.png>)
+Hình 2.6 tổng hợp mức cải thiện công bố riêng của năm công trình. Do mỗi công trình đo trên tập dữ liệu, hạ tầng và mốc cơ sở `1,0×` khác nhau đồng thời chịu ràng buộc của Định luật Amdahl, tuyệt đối không thể cộng hay nhân các hệ số này để suy đoán tốc độ đầu-cuối. Tổng hợp bức tranh trong và ngoài nước, bốn khoảng trống kỹ thuật cốt lõi được xác lập:
 
-![Hình 2.9: Hệ số cải thiện hiệu năng PIT Join của FeathrPO trên 4 tập dữ liệu — Tái tạo từ Figure 12 (PVLDB 2023)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_9_FeathrPO_Speedup.png>)
-
-### 2.4.3. Hạn chế và liên hệ với bài toán đề xuất
-FeathrPO mới tối ưu ở tầng kế hoạch logic trên Spark JVM nên chưa khai thác được tốc độ thực thi vector hóa C++ và trao đổi không sao chép Arrow; đồng thời việc chỉ định vật chất hóa bảng đặc trưng còn mang tính thủ công và chưa liên thông trực tiếp với đường ống nạp dữ liệu huấn luyện `tf.data`.
+1. Thiếu cơ chế truyền gợi ý ngữ nghĩa xuyên tầng. Năm công trình đều tối ưu cục bộ trong phạm vi từng tầng nên tầng học máy chưa truyền ngược danh sách cột sử dụng, khóa thực thể và cửa sổ thời gian xuống Delta Lake và tầng tệp cột.
+2. Rào cản mã nguồn đóng và chi phí sao chép bộ nhớ giữa C++ và Python. Photon là sản phẩm đóng của Databricks, BtrBlocks chưa tương thích sẵn với Delta Lake, còn giao tiếp Spark JVM sang Python ML vẫn tốn chi phí tuần tự hóa lớn.
+3. Tính toán trùng lặp giữa các lượt dò siêu tham số. Các hệ thống hiện có chưa kết hợp tái sử dụng phép ghép Point-in-Time Join theo phần chênh lệch với bộ nhớ đệm chia sẻ liên tác vụ ở tầng `tf.data`.
+4. Thiếu giao thức kiểm chứng đầu-cuối thống nhất. Năm công trình sử dụng năm bộ chuẩn và mốc cơ sở `1,0×` khác nhau nên không thể cộng hoặc nhân trực tiếp hệ số tăng tốc theo Định luật Amdahl.
 
 ---
 
-## 2.5. Tầng 5 — Đường ống nạp dữ liệu huấn luyện ML: tf.data (PVLDB 2021)
+# CHƯƠNG 3: PHƯƠNG PHÁP ĐỀ XUẤT, KẾ HOẠCH VÀ DỰ TRÙ KINH PHÍ
 
-### 2.5.1. Thông tin ấn phẩm và minh chứng chỉ mục
-Bài báo *"tf.data: A Machine Learning Data Processing Framework"* do bốn tác giả Derek G. Murray, Jiří Šimša, Ana Klimovic và Ihor Indyk (Google) công bố tháng 8/2021 trên *PVLDB*, Tập 14, Số 12, trang `2945–2958` (DOI: `10.14778/3476311.3476374`), thuộc Scopus Q1, Web of Science và CORE A\*.
+## 3.1. Kiến trúc năm tầng mã nguồn mở `OpenML-LakeOpt`
 
-### 2.5.2. Cơ chế kỹ thuật cốt lõi và kết quả thực nghiệm
-Khảo sát hàng triệu tác vụ huấn luyện thực tế tại Google cho thấy 30% tổng thời gian tính toán tiêu tốn ở đường ống đầu vào (*input pipeline*) và 75% tác vụ có dung lượng đầu ra sau tiền xử lý nhỏ hơn dữ liệu thô đọc qua mạng. Hệ thống `tf.data` giải quyết bằng ba lớp tối ưu:
-1. Song song hóa phần mềm (`interleave`, `map(num_parallel_calls)`, `prefetch`) kết hợp đọc phi tất định giảm tắc nghẽn đầu hàng.
-2. Tối ưu đồ thị tĩnh Grappler gộp toán tử (`map + batch`, `map + map`, `map + filter`) và vector hóa phép biến đổi.
-3. Tối ưu động `AUTOTUNE` duyệt hai chiều cây Iterator, mô hình hóa toán tử bất đồng bộ bằng hàng đợi M/M/1/k ($p_{\text{empty}}$) và giải bằng Gradient Descent để tự động điều chỉnh mức song song và kích thước bộ đệm.
-
-Trên bộ chuẩn MLPerf (`8×TPUv3`), `tf.data` rút ngắn thời gian hội tụ đầu-cuối trung bình 7,0× và đạt đỉnh 21,0× (ResNet-50), 22,0× (SSD), trong đó `AUTOTUNE` bám sát cấu hình chuyên gia chỉnh tay trong phạm vi dưới 1% ở 4/5 bài chuẩn.
-
-![Hình 2.10: Mô hình duyệt hai chiều ước lượng độ trễ của AUTOTUNE — Tái tạo từ Figure 5 (PVLDB 2021)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_10_tfdata_Autotune.png>)
-
-![Hình 2.11: Hệ số tăng tốc huấn luyện đầu-cuối của tf.data trên bộ chuẩn MLPerf — Tái tạo từ Figure 8 (PVLDB 2021)](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_2_11_tfdata_MLPerf.png>)
-
-### 2.5.3. Hạn chế và liên hệ với bài toán đề xuất
-Chính số liệu sản xuất tại Google cho thấy hai giới hạn lớn của `tf.data`: chưa tự động đẩy phép chiếu/lọc (*projection/filter pushdown*) xuống tầng lưu trữ Lakehouse nên vẫn truyền tải nhiều cột thừa qua mạng, và chưa tích hợp sẵn cơ chế chia sẻ bộ nhớ đệm liên tác vụ khi chạy lặp lại nhiều lượt dò siêu tham số.
-
----
-
-## 2.6. Tình hình nghiên cứu trong nước và tổng hợp 04 khoảng trống nghiên cứu
-
-Tại Việt Nam, cùng với tốc độ phát triển mạnh của thanh toán điện tử và ngân hàng số, bài toán xử lý dữ liệu giao dịch quy mô lớn để phát hiện gian lận ngày càng cấp thiết. Tuy nhiên, các nghiên cứu học thuật trong nước (tại các hội nghị FAIR, RIVF, NICS) và thực tiễn triển khai vẫn phân tách thành hai nhánh rời rạc: nhánh mô hình học máy chủ yếu huấn luyện trên tệp CSV tĩnh dung lượng nhỏ (dễ gặp rò rỉ dữ liệu thời gian), trong khi nhánh hạ tầng Big Data mới dừng ở thu thập – lưu trữ phục vụ báo cáo BI mà thiếu lớp Feature Store chống rò rỉ dữ liệu và tối ưu đường ống ML.
-
-Tổng hợp cả trong và ngoài nước, bốn khoảng trống nghiên cứu cốt lõi được xác lập:
-1. **Thiếu cơ chế truyền gợi ý ngữ nghĩa xuyên tầng:** Cả năm công trình mới tối ưu cục bộ trong từng tầng; tầng ML chưa truyền ngược tập cột dùng và cửa sổ thời gian xuống Delta Lake và tầng tệp cột.
-2. **Rào cản mã nguồn đóng và chi phí sao chép bộ nhớ C++ ↔ Python:** Photon là sản phẩm đóng của Databricks, BtrBlocks chưa tương thích sẵn với Delta Lake, và giao tiếp Spark JVM ↔ Python ML vẫn tốn chi phí tuần tự hóa lớn.
-3. **Tính toán trùng lặp giữa các lượt dò siêu tham số:** Thiếu cơ chế kết hợp tái sử dụng *Point-in-Time Join* với bộ nhớ đệm chia sẻ liên tác vụ ở tầng `tf.data`.
-4. **Thiếu giao thức kiểm chứng đầu-cuối thống nhất:** Năm công trình đo trên năm bộ chuẩn và mốc `1,0×` rời rạc, không thể cộng/nhân hệ số tăng tốc theo Định luật Amdahl.
-
----
-
-# CHƯƠNG 3: ĐỀ XUẤT MỚI — KHUNG `OpenML-LakeOpt`, KẾ HOẠCH TRIỂN KHAI, KẾT QUẢ MONG MUỐN VÀ DỰ TRÙ KINH PHÍ
-
-Chương 3 giải đáp trực tiếp câu hỏi nghiên cứu RQ2 và chuyển hóa toàn bộ ý tưởng đề xuất thành một **kế hoạch nghiên cứu – triển khai hoàn chỉnh có tính khả thi cao**: từ thiết kế kiến trúc 100% mã nguồn mở `OpenML-LakeOpt`, cơ chế truyền gợi ý ngữ nghĩa xuyên tầng, giao thức kiểm chứng đầu-cuối 5 bước tăng dần, đến **hiện trạng nguyên mẫu đã xây dựng, tiến độ 08 tháng (WP1–WP6), phân công chi tiết cho 04 thành viên, kết quả mong muốn theo từng tầng, danh mục sản phẩm – khả năng ứng dụng thực tiễn và dự trù kinh phí thực hiện**.
-
-## 3.1. Kiến trúc 5 tầng mã nguồn mở `OpenML-LakeOpt`
-
-Để khắc phục rào cản mã nguồn đóng (Photon) và tính rời rạc giữa năm công trình gốc, nhóm đề xuất **Khung tối ưu hóa xuyên tầng mã nguồn mở OpenML-LakeOpt** (Hình 3.1), đóng gói hoàn toàn trên Docker để tái lập được trên máy tính phòng thí nghiệm lẫn hạ tầng doanh nghiệp vừa và nhỏ:
+Để vượt qua rào cản mã nguồn đóng của Photon và tình trạng rời rạc giữa năm tầng, đề cương đề xuất thiết kế khung tối ưu hóa xuyên tầng mã nguồn mở `OpenML-LakeOpt` minh họa ở Hình 3.1, đóng gói hoàn chỉnh bằng Docker để tái lập trực tiếp trên máy tính phòng thí nghiệm lẫn máy chủ doanh nghiệp vừa và nhỏ.
 
 ![Hình 3.1: Kiến trúc khung tối ưu hóa xuyên tầng mã nguồn mở OpenML-LakeOpt](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_3_1_OpenML_LakeOpt_Arch.png>)
 
-Sự ánh xạ có chủ đích từ năm công trình lý thuyết sang bản hiện thực mã nguồn mở khả thi gồm:
-- **Hạ tầng lưu trữ đối tượng:** Sử dụng **MinIO** (tương thích hoàn toàn giao thức Amazon S3 `s3a://`) lưu trữ dữ liệu bảng tài chính *PaySim* (6,36 triệu dòng) và *TPCx-AI UC10*.
-- **Tầng 1 (Định dạng tệp cột mở):** Áp dụng Apache Parquet cấu hình nén tối ưu (`Zstd`/`Snappy` kết hợp *Dictionary* và *RLE* theo kiểu cột) cùng đẩy phép chiếu/lọc sớm (*Projection & Predicate Pushdown*), kế thừa nguyên lý tối ưu tốc độ giải nén và giảm byte đọc S3 của *BtrBlocks*.
-- **Tầng 2 (Bảng giao dịch ACID):** Sử dụng **Delta Lake** mã nguồn mở (`_delta_log`, phân vùng theo ngày/loại giao dịch, lệnh `OPTIMIZE` gom tệp nhỏ, phân cụm **Z-Order** theo khóa tài khoản và *Time Travel* khóa phiên bản dữ liệu huấn luyện).
-- **Tầng 3 (Động cơ thực thi vector hóa):** Thay thế vai trò thương mại đóng của *Photon* bằng động cơ phân tích vector hóa C++/SIMD mã nguồn mở **DuckDB** [15], đọc trực tiếp siêu dữ liệu Delta Lake và xuất kết quả sang Python qua chuẩn bộ nhớ cột không sao chép **Apache Arrow Zero-copy**, triệt tiêu hoàn toàn chi phí JVM/GC và chi phí tuần tự hóa.
-- **Tầng 4 (Lớp Feature Store chống rò rỉ dữ liệu):** Hiện thực mô-đun Python/SQL thực thi phép ghép *Point-in-Time Join* đa bảng áp dụng ba nguyên lý cốt lõi của *FeathrPO*: rút gọn *Semijoin* theo khoảng `[min_ts, max_ts]`, kiểm tra phân bố phân vị thời gian và tái sử dụng bảng đặc trưng đã vật chất hóa theo phần chênh lệch (*delta*).
-- **Tầng 5 (Đường ống nạp huấn luyện ML):** Tích hợp **TensorFlow tf.data** bật `interleave`, `map` song song, `prefetch`, `AUTOTUNE` bổ sung **bộ nhớ đệm chia sẻ liên tác vụ (Cross-job Shared Cache)** cấp lát cắt đặc trưng cho các vòng dò siêu tham số mô hình phát hiện gian lận (*LightGBM, XGBoost, MLP*).
+Các lớp kỹ thuật của `OpenML-LakeOpt` kết nối khép kín từ lưu trữ đối tượng tới vòng lặp huấn luyện:
 
-## 3.2. Phương pháp mới cốt lõi: Cơ chế truyền gợi ý ngữ nghĩa xuyên tầng
+- Hạ tầng lưu trữ đối tượng dùng MinIO tương thích Amazon S3 `s3a://` lưu dữ liệu giao dịch tài chính PaySim và TPCx-AI UC10.
+- Tầng 1 dùng Apache Parquet cấu hình nén nhẹ Zstd hoặc Snappy kết hợp mã hóa từ điển Dictionary và RLE theo kiểu cột, bật đẩy phép chiếu và lọc sớm để giảm dung lượng đọc S3 theo tinh thần BtrBlocks.
+- Tầng 2 dùng Delta Lake mã nguồn mở với `_delta_log`, phân vùng theo ngày và loại giao dịch, lệnh `OPTIMIZE` gom tệp nhỏ, phân cụm Z-Order theo khóa tài khoản và Time Travel khóa phiên bản dữ liệu huấn luyện.
+- Tầng 3 thay thế vai trò mã nguồn đóng của Photon bằng động cơ phân tích vector hóa C++ và SIMD mã nguồn mở DuckDB [15], đọc trực tiếp siêu dữ liệu Delta Lake và xuất kết quả sang Python qua Apache Arrow Zero-copy để triệt tiêu chi phí JVM và tuần tự hóa.
+- Tầng 4 xây dựng mô-đun Feature Store bằng Python và SQL thực thi phép ghép Point-in-Time Join đa bảng theo ba nguyên lý của FeathrPO gồm rút gọn Semijoin theo `[min_ts, max_ts]`, kiểm tra phân bố phân vị và tái sử dụng đặc trưng đã vật chất hóa theo phần chênh lệch.
+- Tầng 5 tích hợp TensorFlow `tf.data` bật `interleave`, `map` song song, `prefetch`, `AUTOTUNE`, bổ sung bộ nhớ đệm chia sẻ liên tác vụ cho các vòng dò siêu tham số của LightGBM, XGBoost và MLP.
 
-Điểm mới trung tâm của `OpenML-LakeOpt` là **Cơ chế truyền gợi ý ngữ nghĩa xuyên tầng (Cross-layer Semantic Hinting)** giúp phá vỡ ranh giới tối ưu cục bộ giữa tầng ML và tầng lưu trữ Lakehouse qua quy trình bốn bước khép kín:
+## 3.2. Cơ chế truyền gợi ý ngữ nghĩa xuyên tầng
 
-1. **Bước 1 — Trích xuất đặc tả ngữ nghĩa từ tác vụ ML (Tầng 5 & Tầng 4):** Trước khi thực thi đường ống, bộ phân tích đặc tả đọc cấu hình đặc trưng của bài toán phát hiện gian lận tài chính để trích xuất bộ tứ gợi ý ngữ nghĩa $\mathcal{H} = (\mathcal{C}_{\text{used}}, k_{\text{entity}}, [t_{\min}, t_{\max}], W_{\text{agg}})$, trong đó $\mathcal{C}_{\text{used}}$ là tập cột thực sự đưa vào mô hình, $k_{\text{entity}}$ là khóa định danh tài khoản nguồn/đích, $[t_{\min}, t_{\max}]$ là khoảng thời gian huấn luyện và $W_{\text{agg}}$ là các cửa sổ trượt đặc trưng (1 giờ, 24 giờ, 7 ngày).
-2. **Bước 2 — Căn chỉnh bố cục vật lý và cắt giảm I/O (Truyền xuống Tầng 2 & Tầng 1):** Bộ điều phối truyền ngược $\mathcal{H}$ xuống tầng Delta Lake để tự động cấu hình khóa phân vùng thời gian (`tx_date`), khóa phân cụm **Z-Order** theo `(k_entity, timestamp)` và thiết lập bộ lọc cắt cột/lọc hàng ngay tại lớp quét Parquet trên MinIO. Cơ chế này trực tiếp giải quyết thực trạng 75% tác vụ ML đọc thừa dữ liệu được ghi nhận trong nghiên cứu *tf.data* [5].
-3. **Bước 3 — Ghép đặc trưng Point-in-Time Join không rò rỉ dữ liệu qua Arrow Zero-copy (Tầng 3 & Tầng 4):** Động cơ vector hóa DuckDB nạp trực tiếp lát cắt dữ liệu tối giản từ Delta Lake, áp dụng rút gọn *Semijoin* theo khoảng thời gian mở rộng $[t_{\min} - \max(W_{\text{agg}}), t_{\max}]$, kiểm tra khóa băm bảng đặc trưng đã vật chất hóa để tái sử dụng phần trùng lặp, rồi thực hiện *ASOF JOIN* thỏa mãn nghiêm ngặt điều kiện nhân quả $t_{\text{feat}} \le t_{\text{obs}}$ (kèm bộ kiểm thử đơn vị xác minh **0% Data Leakage**). Bảng kết quả được bàn giao sang Python dưới dạng *Arrow Table* không sao chép bộ nhớ.
-4. **Bước 4 — Nạp huấn luyện song song và chia sẻ bộ nhớ đệm liên tác vụ (Tầng 5):** Đường ống `tf.data` tiếp nhận trực tiếp mảng tensor từ Arrow, kích hoạt `AUTOTUNE` tự cân bằng luồng CPU/bộ đệm, đồng thời lưu chữ ký băm $(\text{delta\_version}, \mathcal{H})$ của tập đặc trưng sạch vào vùng nhớ đệm chia sẻ. Khi thực hiện 10–20 lượt dò siêu tham số cho LightGBM, XGBoost hoặc MLP trên cùng lát cắt, các lượt chạy kế tiếp tái sử dụng trực tiếp tập đã tiền xử lý thay vì lặp lại toàn bộ truy vấn S3 và phép PIT Join.
+Điểm mới trung tâm của `OpenML-LakeOpt` là cơ chế truyền gợi ý ngữ nghĩa xuyên tầng giúp xóa bỏ tối ưu cục bộ qua bốn bước khép kín:
 
-## 3.3. Thiết kế Giao thức Kiểm chứng Đầu-Cuối 5 bước tăng dần
+1. Tại Tầng 5 và Tầng 4, bộ phân tích đặc tả đọc cấu hình đặc trưng của bài toán phát hiện gian lận để trích xuất bộ tứ gợi ý ngữ nghĩa $\mathcal{H} = (\mathcal{C}_{\text{used}}, k_{\text{entity}}, [t_{\min}, t_{\max}], W_{\text{agg}})$. Trong đó $\mathcal{C}_{\text{used}}$ là tập cột thực sự đưa vào mô hình, $k_{\text{entity}}$ là khóa định danh tài khoản nguồn và đích, $[t_{\min}, t_{\max}]$ là khoảng thời gian huấn luyện và $W_{\text{agg}}$ là các cửa sổ trượt 1 giờ, 24 giờ và 7 ngày.
+2. Bộ điều phối truyền ngược $\mathcal{H}$ xuống Tầng 2 và Tầng 1 để tự động cấu hình khóa phân vùng thời gian `tx_date`, khóa phân cụm Z-Order theo `(k_entity, timestamp)` và áp bộ lọc cắt cột, lọc hàng ngay tại lớp quét Parquet trên MinIO. Bước này xử lý trực tiếp thực trạng 75% tác vụ ML đọc thừa dữ liệu đã nêu trong nghiên cứu `tf.data` [5].
+3. Tại Tầng 3 và Tầng 4, DuckDB nạp trực tiếp lát cắt tối giản từ Delta Lake, rút gọn Semijoin trên khoảng mở rộng $[t_{\min} - \max(W_{\text{agg}}), t_{\max}]$ và đối chiếu khóa băm bảng đặc trưng đã vật chất hóa để tái sử dụng phần trùng lặp. Sau đó hệ thống thực thi `ASOF JOIN` bảo đảm chặt điều kiện $t_{\text{feat}} \le t_{\text{obs}}$, kèm bộ kiểm thử đơn vị xác minh 0% rò rỉ dữ liệu, rồi chuyển kết quả sang Python dưới dạng bảng Arrow không sao chép bộ nhớ.
+4. Tại Tầng 5, `tf.data` tiếp nhận mảng tensor trực tiếp từ Arrow, bật `AUTOTUNE` cân bằng CPU và bộ đệm, đồng thời lưu chữ ký băm $(\text{delta\_version}, \mathcal{H})$ vào vùng nhớ đệm chia sẻ. Khi chạy 10 đến 20 lượt dò siêu tham số trên cùng lát cắt, các lượt sau dùng thẳng tập đặc trưng đã chuẩn bị thay vì lặp lại truy vấn S3 và phép ghép thời gian.
 
-Nhằm giải quyết khoảng trống thiếu chuẩn đánh giá đầu-cuối (RQ3), nhóm thiết kế **Giao thức Kiểm chứng Đầu-Cuối 5 Bước Tăng dần (5-Step Ablation Benchmark)** thực thi trên cùng một hạ tầng Docker cố định và hai tập dữ liệu phát hiện gian lận tài chính thực tế:
-- **Tập dữ liệu 1 — PaySim Synthetic Financial Dataset [16]:** `6.362.620` giao dịch thanh toán di động (`~493 MB`), `743` bước thời gian (30 ngày), tỷ lệ nhãn gian lận `0,129%` (mất cân bằng nghiêm trọng). Nhóm bổ sung bảng đặc trưng lịch sử tài khoản theo cửa sổ trượt (1h, 24h, 7d) để tạo bài toán *Point-in-Time Join* đa bảng thực tế.
-- **Tập dữ liệu 2 — TPCx-AI Use Case 10 [16]:** Sinh chuẩn ở các mức quy mô tăng dần (`SF1`, `SF3`, `SF10`) để đánh giá khả năng mở rộng (*scalability*).
-- **Quy tắc chia tập chống rò rỉ:** Phân chia nghiêm ngặt theo trục thời gian (*Temporal Split*: `70%` Huấn luyện – `15%` Kiểm định – `15%` Kiểm thử).
+## 3.3. Thiết kế giao thức kiểm chứng đầu-cuối năm bước tăng dần
 
-![Hình 3.2: Giao thức kiểm chứng đầu-cuối 5 bước tăng dần trên PaySim và TPCx-AI UC10](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_3_2_Ablation_Protocol.png>)
+Để đánh giá công bằng hiệu quả tích lũy của từng tầng theo RQ3, đề cương thiết kế giao thức kiểm chứng đầu-cuối năm bước tăng dần (5-Step Ablation Benchmark) chạy trên cùng cụm Docker cố định với hai tập dữ liệu phát hiện gian lận tài chính [16]. Tập thứ nhất là PaySim Synthetic Financial Dataset gồm `6.362.620` giao dịch di động, khoảng `493 MB`, `743` bước thời gian trong 30 ngày với tỷ lệ gian lận `0,129%`, được bổ sung bảng đặc trưng lịch sử tài khoản theo cửa sổ 1 giờ, 24 giờ và 7 ngày. Tập thứ hai là TPCx-AI Use Case 10 sinh ở ba mức `SF1`, `SF3` và `SF10` để kiểm tra khả năng mở rộng. Cả hai tập đều chia theo trục thời gian (Temporal Split) theo tỷ lệ `70%` huấn luyện, `15%` kiểm định và `15%` kiểm thử.
 
-Sáu cấu hình đối chứng tăng dần được thiết kế như bảng dưới đây:
+![Hình 3.2: Giao thức kiểm chứng đầu-cuối năm bước tăng dần trên PaySim và TPCx-AI UC10](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_3_2_Ablation_Protocol.png>)
 
-| Cấu hình | Thành phần kích hoạt tăng dần | Mục tiêu đo đạc / Giả thuyết kiểm chứng |
-| :-: | :--- | :--- |
-| **B0** *(Cơ sở)* | Spark + tệp CSV/Parquet cơ sở, PIT Join trực tiếp không lọc, nạp dữ liệu Python tuần tự | Thiết lập mốc hiệu năng nền (`1,0×`) cho đường ống ML chưa tối ưu. |
-| **S1** *(+ Tầng 1)* | Tối ưu nén cột Parquet (Zstd/Snappy/Dict/RLE) + đẩy phép chiếu & lọc sớm theo $\mathcal{C}_{\text{used}}$ | Định lượng mức giảm dung lượng lưu trữ và lưu lượng byte đọc từ MinIO S3. |
-| **S2** *(+ Tầng 2)* | Chuyển sang bảng Delta Lake (`_delta_log`, phân vùng thời gian, `OPTIMIZE`, Z-Order theo $k_{\text{entity}}$) | Đo tỷ lệ tệp bỏ qua (*Data Skipping*), tốc độ lọc lát cắt và tính ACID/Time Travel. |
-| **S3** *(+ Tầng 3)* | Bật động cơ vector hóa C++/SIMD DuckDB đọc Delta Lake + xuất Apache Arrow Zero-copy | Đo mức cắt giảm chi phí CPU/JVM và chi phí chuyển đổi dữ liệu sang Python ML. |
-| **S4** *(+ Tầng 4)* | Bật lớp Feature Store PIT Join tối ưu (*Semijoin*, tái sử dụng đặc trưng delta, kiểm thử 0% leakage) | Đo mức giảm thời gian phép ghép chuỗi thời gian và lượng *shuffle*. |
-| **S5** *(+ Tầng 5)* | Bật trọn vẹn `tf.data` (`interleave`, `map`, `prefetch`, `AUTOTUNE`) + bộ nhớ đệm chia sẻ liên tác vụ | Đo thông lượng nạp mẫu, thời gian hoàn tất 10 lượt dò siêu tham số và độ chính xác mô hình. |
+Sáu cấu hình đối chứng tăng dần được thiết lập như bảng sau.
 
-Mỗi cấu hình chạy lặp tối thiểu **05 lần độc lập**, tách bạch hoàn toàn **Cold Cache** và **Warm Cache**; báo cáo **Trung vị (Median)**, **Phân vị P95**, kiểm định thống kê phi tham số (*Mann-Whitney U / Wilcoxon*, $\alpha = 0,05$), đồng thời đối chiếu chất lượng mô hình phát hiện gian lận bằng **PR-AUC**, **ROC-AUC** và **F1-Score** để khẳng định tối ưu hạ tầng giữ nguyên tính đúng đắn dự báo.
+| STT | Cấu hình | Thành phần kích hoạt tăng dần | Mục tiêu đo đạc và giả thuyết kiểm chứng |
+| :-: | :-: | :--- | :--- |
+| 1 | B0 | Spark với tệp CSV hoặc Parquet cơ sở, PIT Join trực tiếp không lọc, nạp Python tuần tự | Thiết lập mốc hiệu năng nền `1,0×` cho đường ống học máy chưa tối ưu. |
+| 2 | S1 | Nén cột Parquet nhẹ với Zstd, Snappy, Dictionary, RLE cùng đẩy phép chiếu và lọc sớm theo $\mathcal{C}_{\text{used}}$ | Định lượng mức giảm dung lượng đĩa và lưu lượng byte đọc từ MinIO S3. |
+| 3 | S2 | Bảng Delta Lake có `_delta_log`, phân vùng thời gian, `OPTIMIZE` và Z-Order theo $k_{\text{entity}}$ | Đo tỷ lệ bỏ qua tệp, tốc độ lọc lát cắt và tính toàn vẹn ACID, Time Travel. |
+| 4 | S3 | Động cơ vector hóa DuckDB đọc trực tiếp Delta Lake và xuất Apache Arrow Zero-copy | Đo mức giảm chi phí CPU, JVM và chi phí chuyển dữ liệu sang Python ML. |
+| 5 | S4 | Lớp Feature Store PIT Join tối ưu với Semijoin, tái sử dụng delta và kiểm thử 0% rò rỉ | Đo mức rút ngắn thời gian ghép chuỗi thời gian và lượng xáo trộn mạng. |
+| 6 | S5 | Đường ống `tf.data` bật `interleave`, `map`, `prefetch`, `AUTOTUNE` và bộ nhớ đệm chia sẻ | Đo thông lượng nạp mẫu, tổng thời gian 10 lượt dò siêu tham số và độ chính xác mô hình. |
 
-## 3.4. Ma trận đối chiếu năm công trình nền tảng và tổng hợp định lượng cơ sở
+Mỗi cấu hình chạy lặp tối thiểu 05 lần độc lập, tách riêng trạng thái bộ nhớ đệm nguội (Cold Cache) và bộ nhớ đệm nóng (Warm Cache), báo cáo trung vị, phân vị P95 và kiểm định phi tham số Mann-Whitney U hoặc Wilcoxon ở mức $\alpha = 0,05$, đồng thời đối chiếu PR-AUC, ROC-AUC và F1-Score của ba mô hình phân loại gian lận để xác nhận việc tối ưu hạ tầng không làm suy giảm chất lượng dự báo. Quy trình đo tăng dần từ `B0` đến `S5` trực tiếp khắc phục hạn chế của năm mốc đo rời rạc đã phân tích tại Hình 2.6.
 
-Bảng dưới đây đối chiếu toàn diện năm công trình nền tảng làm cơ sở lý thuyết cho `OpenML-LakeOpt`, tiếp theo là biểu đồ tổng hợp hiệu quả cải thiện riêng từng tầng (Hình 3.3).
+## 3.4. Kết quả nguyên mẫu tiền đề và kế hoạch thực hiện trong 08 tháng
 
-| Tiêu chí so sánh | Tầng 1: BtrBlocks (SIGMOD 2023) | Tầng 2: Delta Lake (PVLDB 2020) | Tầng 3: Photon (SIGMOD 2022) | Tầng 4: FeathrPO (PVLDB 2023) | Tầng 5: tf.data (PVLDB 2021) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Ấn phẩm & Xếp hạng | ACM SIGMOD 2023 (*PACMMOD*), WoS ESCI, CORE A\* | PVLDB 2020, Scopus Q1, WoS, CORE A\* | ACM SIGMOD 2022 (*Best Industry Paper*), Scopus, WoS, CORE A\* | PVLDB 2023, Scopus Q1, WoS, CORE A\* | PVLDB 2021, Scopus Q1, WoS, CORE A\* |
-| Nút thắt giải quyết | Parquet giải nén chậm trên mạng 100 Gbps | Object Store thiếu ACID, tệp nhỏ, LIST chậm | Chi phí CPU/JVM và GC của Spark SQL | PIT Join chậm, shuffle lớn, tính lặp đặc trưng | Nghẽn CPU tiền xử lý làm GPU/TPU nhàn rỗi |
-| Kỹ thuật cốt lõi | Nén đệ quy ≤ 3 tầng, lấy mẫu 1%, *Pseudodecimal*, *FSST*, SIMD AVX2 | `_delta_log`, OCC, *Data Skipping*, *Z-Order*, *Time Travel*, Medallion | C++ vector hóa SIMD, *Adaptive Join Compaction*, Zero-copy JNI | *KLL sketches*, tái sử dụng delta, *Semijoin*, chọn phân vùng BIP | API `Dataset`/`Iterator`, Grappler *fusion*, động `AUTOTUNE` (M/M/1/k) |
-| Kết quả định lượng | $T_c = 86,2\text{ Gbps}$ (2,6×–3,5× Parquet), rẻ hơn 1,8× | Nhanh 1,55× Spark Parquet, 4,04× Presto (TPC-DS 1 TB) | TB 4,0× TPC-H (đỉnh 23× Q1); kỷ lục TPC-DS 100 TB; 1,55× Q24 | Tăng tốc 1,4×–3,00× (`TPCx-AI UC10`); KLL đạt 99,7% | Tăng tốc hội tụ 7,0× TB (đỉnh 21×–22×); `AUTOTUNE` ≤ 1% |
-| Ánh xạ vào `OpenML-LakeOpt` | Parquet nén nhẹ + đẩy phép chiếu/lọc sớm trên MinIO S3 | Tầng bảng lõi Delta Lake + căn chỉnh Z-Order theo gợi ý ML | Thay thế mở bằng **DuckDB (C++/SIMD) + Apache Arrow Zero-copy** | Mô-đun PIT Join *Semijoin* + tái sử dụng đặc trưng 0% leakage | `tf.data` (`AUTOTUNE`) + bộ nhớ đệm chia sẻ liên tác vụ |
+Trước khi mở rộng trọn vẹn năm tầng, nhóm đã dựng và đo thử trên máy thật một nguyên mẫu tiếp nhận và lưu trữ giao dịch PaySim bằng Docker Compose gồm Kafka KRaft, PySpark micro-batch, MinIO S3, Parquet Snappy và DuckDB SQL. Nhật ký kiểm chứng xác nhận ba kết quả nền quan trọng: đường ống đọc từ Kafka, cách ly lỗi sang Quarantine/DLQ và khử trùng lặp đạt đỉnh 300.395 bản ghi mỗi giây ở vi lô `10.000` dòng với độ trễ `33,29 ms` và độ chính xác phân loại 100%; Parquet Snappy trên `100.000` giao dịch giảm 81,0% dung lượng so với JSON Lines từ `34,93 MB` xuống `6,63 MB` và giảm 52,3% so với CSV; kịch bản gom tệp nhỏ trên MinIO giảm 80% số tệp từ `45` xuống `9` tệp, giữ nguyên 100% mã băm `SHA-256` và giúp truy vấn cắt phân vùng trên DuckDB nhanh hơn 1,9 lần từ `6,33 ms` xuống `3,33 ms`.
 
-![Hình 3.3: Tổng hợp định lượng hiệu quả cải thiện từ 05 công trình nền tảng trên các mốc đối chứng riêng](<../../99 - Đính kèm (Attachments)/clean_v2/Hinh_3_3_TongHop_5Tang.png>)
+Trên nền hạ tầng container đã ổn định đó, chu kỳ triển khai 08 tháng từ tháng 12/2026 đến tháng 07/2027 được chia thành sáu gói công việc gắn trực tiếp với các chỉ tiêu kết quả dự kiến và phương thức nghiệm thu từng tầng.
 
-*Lưu ý phương pháp luận:* Tuyệt đối không cộng hoặc nhân trực tiếp các hệ số tăng tốc giữa năm công trình ở Hình 3.3 để suy diễn tốc độ đầu-cuối, vì mỗi công trình sử dụng bộ dữ liệu, hạ tầng và mốc `1,0×` khác nhau, đồng thời bị ràng buộc bởi Định luật Amdahl. Chính vì vậy, Giao thức kiểm chứng 5 bước tăng dần (Mục 3.3) là bước bắt buộc để định lượng khách quan hiệu quả tích lũy thực tế.
+| STT | Gói việc và thời gian | Nội dung triển khai dự kiến và mục tiêu | Chỉ tiêu kết quả dự kiến cần đạt | Phương thức kiểm chứng nghiệm thu |
+| :-: | :-: | :--- | :--- | :--- |
+| 1 | WP1, 12/2026–01/2027 | Hoàn thiện tổng quan, chốt đặc tả kiến trúc năm tầng `OpenML-LakeOpt`, bộ tứ gợi ý ngữ nghĩa $\mathcal{H}$ và lược đồ Medallion trên MinIO S3 cho MT1. | Bản đặc tả v1.0 hoàn chỉnh; cấu trúc gợi ý $\mathcal{H}$ ánh xạ thông suốt 5 tầng. | Báo cáo thiết kế được GVHD Vũ Ngọc Thanh Sang phê duyệt. |
+| 2 | WP2, 01/2027–02/2027 | Nâng cấp Docker lên Delta Lake ACID có `_delta_log`, `OPTIMIZE`, Z-Order; nạp đủ PaySim và sinh TPCx-AI UC10 `SF1`–`SF10`; thử nghiệm Tầng 1 và Tầng 2 cho MT1, MT2. | Giảm 75%–82% dung lượng so với JSON, cắt 40%–60% byte đọc S3, giảm ≥ 80% tệp nhỏ, Data Skipping đạt 60%–75% và 100% Time Travel. | So sánh dung lượng, byte đọc S3, mã băm `SHA-256` và nhật ký `_delta_log` giữa `B0`, `S1`, `S2`. |
+| 3 | WP3, 03/2027–04/2027 | Tích hợp DuckDB đọc Delta Lake xuất Arrow Zero-copy cho Tầng 3; lập trình Feature Store PIT Join áp dụng Semijoin, kiểm tra phân vị, tái sử dụng delta cho MT2. | Truy vấn lát cắt nhanh hơn 2,0×–3,5×, giảm ≥ 50% đỉnh RAM; PIT Join nhanh hơn 1,8×–2,8× và bảo đảm 0% rò rỉ dữ liệu tương lai. | Đo Median, P95, đỉnh RAM của `S3`, `S4` và chạy bộ unit test nhân quả thời gian đạt 100%. |
+| 4 | WP4, 04/2027–05/2027 | Xây dựng đường ống `tf.data` bật `AUTOTUNE` cùng bộ nhớ đệm chia sẻ theo $(\text{delta\_version}, \mathcal{H})$ cho Tầng 5; nối khép kín 5 tầng và huấn luyện LightGBM, XGBoost, MLP cho MT2. | Thông lượng nạp mẫu tăng 2,0×–4,0×; giảm 60%–75% thời gian chuẩn bị dữ liệu trên 10 lượt dò siêu tham số; độ lệch PR-AUC, ROC-AUC, F1-Score dưới ±0,5%. | Đo Cold/Warm Cache trên 10 lượt tuning của `S5` và đối chiếu chất lượng mô hình trên tập kiểm thử 15% cuối. |
+| 5 | WP5, 05/2027–06/2027 | Tự động hóa và chạy trọn bộ kiểm chứng năm bước tăng dần `B0` và `S1`–`S5` lặp tối thiểu 05 lần; kiểm định thống kê và phân tích đánh đổi liên tầng cho MT3. | Tổng thời gian chuẩn bị và nạp huấn luyện đầu-cuối `S5` giảm 40%–60% so với `B0` ở mức $p < 0,05$; mở rộng ổn định từ `SF1` đến `SF10`. | Xuất bộ số liệu JSON/CSV, kết quả kiểm định Mann-Whitney U/Wilcoxon và chuỗi biểu đồ 300 DPI. |
+| 6 | WP6, 06/2027–07/2027 | Đóng gói kho mã nguồn mở `OpenML-LakeOpt` tái lập bằng một lệnh Docker Compose; viết Báo cáo tổng kết, gửi đăng 01 bài báo khoa học và nghiệm thu cho MT4. | Kho mã nguồn v1.0 chạy lại 100% trên máy sạch RAM từ 16 GB; hoàn thiện bản thảo bài báo chuẩn IEEE và hồ sơ nghiệm thu. | Kiểm thử tái lập từ đầu trên máy sạch và nộp đầy đủ hồ sơ nghiệm thu đề tài. |
 
-## 3.5. Hiện trạng nguyên mẫu đã triển khai và kế hoạch thực hiện (08 tháng)
+Nhóm quản lý mã nguồn theo nhánh Git từ `feat/layer-1` đến `feat/layer-5`, tích hợp kiểm thử tự động cho toàn vẹn dữ liệu và điều kiện $t_{\text{feat}} \le t_{\text{obs}}$, đồng thời họp rà soát tiến độ 02 tuần một lần cùng Giảng viên hướng dẫn để xử lý sớm các phát sinh kỹ thuật.
 
-Để bảo đảm đề xuất `OpenML-LakeOpt` không dừng ở thiết kế lý thuyết mà gắn chặt với năng lực triển khai thực tế, nhóm xây dựng kế hoạch thực hiện như một dự án nghiên cứu đang vận hành xuyên suốt **08 tháng** (*từ tháng 12/2026 đến tháng 07/2027*, quy mô đề tài nghiên cứu khoa học sinh viên cấp Trường Loại C), kế thừa trực tiếp hạ tầng nguyên mẫu đã kiểm chứng ở giai đoạn tiền đề.
+## 3.5. Phân công thực hiện và danh mục sản phẩm dự kiến
 
-### 3.5.1. Hiện trạng nền tảng đã xây dựng và kiểm chứng (Giai đoạn Tiền đề — Hoàn thành 100%)
+Công việc khảo cứu nền tảng và lập trình triển khai các phân hệ của `OpenML-LakeOpt` được phân bổ cân đối 25% khối lượng cho mỗi thành viên lớp `DCT123C4`.
 
-Trước khi bước vào chu kỳ mở rộng trọn vẹn 05 tầng, nhóm đã thiết kế, cài đặt và kiểm chứng thực tế trên máy thật **nguyên mẫu đường ống tiếp nhận – lưu trữ (*Ingestion → Storage*)** cho dữ liệu giao dịch tài chính *PaySim* bằng bộ công nghệ mã nguồn mở đóng gói trên Docker Compose (**Apache Kafka KRaft, PySpark Structured Streaming / Micro-batch, MinIO chuẩn S3, Apache Parquet Snappy và DuckDB SQL**), đạt các kết quả đo đạc nền đã được xác nhận bằng tệp nhật ký kiểm chứng:
-- **Thông lượng tiếp nhận và chất lượng dữ liệu (Veracity):** Đường ống thu thập từ Kafka, lọc bản ghi lỗi sang vùng cách ly (*Quarantine/DLQ*) và khử trùng lặp theo `transaction_id` đạt thông lượng đỉnh **300.395 bản ghi/giây** ở kích thước vi lô `10.000` giao dịch (độ trễ vi lô `33,29 ms`), bảo đảm độ chính xác khử trùng lặp và phân loại lỗi **100%** (`10.000` bản ghi hợp lệ, `500` bản ghi trùng lặp và `500` bản ghi lỗi được cách ly hoàn toàn trên tập thử `11.000` dòng).
-- **Hiệu quả nén cột trên Object Storage (Tầng 1 tiền đề):** Trên tập thử nghiệm `100.000` giao dịch, định dạng **Parquet (Snappy)** giảm **81,0%** dung lượng lưu trữ so với JSON Lines (`34,93 MB` xuống `6,63 MB`) và giảm **52,3%** so với CSV (`13,90 MB` xuống `6,63 MB`).
-- **Gộp tệp nhỏ (Small Files Compaction) và cắt vùng phân hoạch (Partition Pruning):** Kịch bản gộp tệp kiểm chứng trực tiếp trên MinIO giúp cắt giảm **80%** số lượng tệp (`45` tệp xuống `9` tệp trên `9` phân vùng `tx_date/tx_type`), giữ nguyên **100%** hàm băm toàn vẹn dữ liệu (`SHA-256`) và tổng tiền giao dịch; đồng thời truy vấn đối soát qua **DuckDB** khi bật cắt vùng phân hoạch nhanh hơn **1,9×** (`6,33 ms` giảm xuống `3,33 ms`).
-- **Cơ sở học thuật và công cụ trực quan hóa:** Nhóm đã hoàn tất phân tích 05 bài báo lõi (đạt 10/10 giai đoạn giữa kỳ với *Delta Lake*), chuẩn hóa bộ 14 biểu đồ lập trình bằng Python (`matplotlib`, 300 DPI) và hoàn thiện bản đặc tả kiến trúc `OpenML-LakeOpt`.
+| STT | Thành viên và MSSV | Vai trò và công trình phụ trách | Nhiệm vụ triển khai và mô-đun bàn giao |
+| :-: | :--- | :--- | :--- |
+| 1 | Võ Huỳnh Minh Sang, `3123411256` | Chủ nhiệm đề tài, chủ trì WP1, WP4, WP6; Tầng 2 Delta Lake và Tầng 5 tf.data | Điều phối tiến độ và báo cáo GVHD; thiết kế giao thức gợi ý ngữ nghĩa `semantic_hints/`; nâng cấp `delta_table_manager/` ACID, Z-Order, Time Travel; xây dựng `tfdata_pipeline/` có bộ nhớ đệm chia sẻ; tổng biên tập Báo cáo tổng kết và bài báo khoa học. |
+| 2 | Nguyễn Đình Cường, `3123411043` | Thành viên 2, chủ trì WP2, phối hợp WP5; Tầng 1 BtrBlocks và MinIO S3 | Chuẩn hóa cụm `docker-compose.yml` năm tầng và MinIO S3; lập trình bộ nạp `data_loader/` cho PaySim và TPCx-AI UC10; thử nghiệm cấu hình nén Parquet nhẹ, đẩy phép chiếu và lọc sớm; đo dung lượng đĩa và lưu lượng đọc S3 cho `B0`, `S1`. |
+| 3 | Châu Quốc Bảo, `3123411024` | Thành viên 3, chủ trì WP3 phần Tầng 3 và WP5; Tầng 3 Photon, DuckDB và Benchmark | Xây dựng mô-đun `vectorized_engine/` dùng DuckDB C++/SIMD đọc Delta Lake xuất Apache Arrow Zero-copy; phát triển khung tự động hóa `benchmark_runner/` cho sáu cấu hình đối chứng, kiểm định thống kê và xuất bộ biểu đồ thực nghiệm 300 DPI. |
+| 4 | Nguyễn Hoàng Long, `3123411179` | Thành viên 4, chủ trì WP3 phần Tầng 4, phối hợp WP4, WP5; Tầng 4 FeathrPO và ML | Xây dựng mô-đun `feature_store_pit/` tối ưu PIT Join bằng Semijoin, phân vị và tái sử dụng delta kèm bộ kiểm thử 0% rò rỉ dữ liệu; lập trình kịch bản huấn luyện `fraud_models/` cho LightGBM, XGBoost, MLP và tổng hợp phân tích đánh đổi năm tầng. |
 
-Kết quả giai đoạn tiền đề khẳng định hạ tầng container MinIO, Parquet và DuckDB đã vận hành ổn định, cho phép nhóm tập trung toàn bộ chu kỳ 08 tháng kế tiếp vào các hạng mục lõi mới: nâng cấp tầng bảng **Delta Lake ACID + Z-Order**, xây dựng **cơ chế truyền gợi ý ngữ nghĩa xuyên tầng**, cài đặt **Feature Store Point-in-Time Join 0% Data Leakage**, tích hợp **tf.data + bộ nhớ đệm chia sẻ** và chạy trọn vẹn **bộ kiểm chứng 5 bước tăng dần**.
+Ngoài Báo cáo tổng kết đề tài khi nghiệm thu, nhóm cam kết bàn giao bốn nhóm sản phẩm khoa học và công nghệ:
 
-### 3.5.2. Kế hoạch triển khai 06 gói công việc (WP1–WP6) theo tiến độ 08 tháng
-
-| Gói việc | Nội dung triển khai chủ yếu *(Gắn với mục tiêu MT1–MT4)* | Thời gian thực hiện | Trạng thái | Cột mốc kiểm tra (Milestone) |
-| :-: | :--- | :---: | :---: | :--- |
-| **WP1** | Hoàn thiện tổng quan trong/ngoài nước; chốt đặc tả kiến trúc 5 tầng `OpenML-LakeOpt`, cấu trúc bộ tứ gợi ý ngữ nghĩa $\mathcal{H}$ và lược đồ Medallion (Bronze → Silver → Gold) trên MinIO S3 *(MT1)*. | 12/2026 – 01/2027 *(Tháng 1–2)* | Đang thực hiện (~70%) | Bản đặc tả kỹ thuật v1.0 & tài liệu thiết kế lược đồ được GVHD phê duyệt. |
-| **WP2** | Mở rộng cụm Docker hiện có sang **Delta Lake ACID** (`_delta_log`, `OPTIMIZE`, Z-Order); nạp đầy đủ tập **PaySim** (6,36M dòng) & sinh **TPCx-AI UC10** (`SF1`, `SF3`, `SF10`); thực nghiệm Tầng 1–2 (`Zstd`/`Snappy`/`Dict`/`RLE`, đẩy phép chiếu/lọc sớm) *(MT1, MT2)*. | 01/2027 – 02/2027 *(Tháng 2–3)* | Sẵn sàng chuyển tiếp | Bảng Delta Lake vận hành ổn định trên MinIO S3; đo xong cấu hình `B0`, `S1`, `S2`. |
-| **WP3** | Tích hợp động cơ vector hóa C++/SIMD **DuckDB** đọc trực tiếp Delta Lake xuất **Apache Arrow Zero-copy** (Tầng 3); lập trình mô-đun **Feature Store Point-in-Time Join** (*Semijoin*, kiểm tra phân vị, tái sử dụng lát cắt *delta*) và bộ kiểm thử đơn vị chống rò rỉ dữ liệu *(MT2)*. | 03/2027 – 04/2027 *(Tháng 4–5)* | Kế hoạch | Vượt qua 100% kiểm thử **0% Data Leakage**; đo xong cấu hình `S3`, `S4`. |
-| **WP4** | Xây dựng đường ống nạp huấn luyện **tf.data** (`interleave`, `map`, `prefetch`, `AUTOTUNE`) tích hợp **bộ nhớ đệm chia sẻ liên tác vụ** theo chữ ký $(\text{delta\_version}, \mathcal{H})$ (Tầng 5); ghép nối khép kín 5 tầng và huấn luyện mô hình phát hiện gian lận (*LightGBM, XGBoost, MLP*) *(MT2)*. | 04/2027 – 05/2027 *(Tháng 5–6)* | Kế hoạch | Đường ống 5 tầng chạy thông suốt đầu-cuối; hoàn tất cấu hình `S5` trên 10 lượt dò siêu tham số. |
-| **WP5** | Tự động hóa và chạy toàn bộ **Giao thức Kiểm chứng Đầu-Cuối 5 bước tăng dần** (`B0`, `S1`–`S5`, tối thiểu 05 lần lặp/cấu hình, tách bạch *Cold/Warm Cache*); chạy kiểm định *Mann-Whitney U / Wilcoxon* ($\alpha = 0,05$), đánh giá PR-AUC/ROC-AUC/F1-Score và phân tích đánh đổi liên tầng *(MT3)*. | 05/2027 – 06/2027 *(Tháng 6–7)* | Kế hoạch | Bộ số liệu định lượng hoàn chỉnh (JSON/CSV) + bộ biểu đồ thực nghiệm chuẩn 300 DPI. |
-| **WP6** | Đóng gói phát hành kho mã nguồn mở `OpenML-LakeOpt` trên GitHub kèm hướng dẫn tái lập bằng Docker; hoàn thiện Báo cáo tổng kết NCKHSV, biên soạn và gửi đăng **01 bài báo khoa học**; tập dượt bảo vệ nghiệm thu *(MT4)*. | 06/2027 – 07/2027 *(Tháng 7–8)* | Kế hoạch | Kho mã nguồn mở phát hành v1.0, nộp bài báo khoa học và bảo vệ nghiệm thu đạt yêu cầu. |
-
-*Cơ chế quản trị tiến độ và kiểm soát rủi ro:* Nhóm áp dụng quản lý mã nguồn theo nhánh tính năng trên Git (`main` / `feat/layer-1..5`), tích hợp kiểm thử tự động cho toàn vẹn dữ liệu và điều kiện nhân quả $t_{\text{feat}} \le t_{\text{obs}}$, tổ chức họp đồng bộ tiến độ định kỳ **02 tuần/lần** cùng Giảng viên hướng dẫn **Vũ Ngọc Thanh Sang** để kịp thời điều chỉnh khi phát sinh rủi ro về bộ nhớ RAM ở quy mô `SF10` (xử lý bằng chia nhỏ lô vi mô và tinh chỉnh giới hạn bộ nhớ DuckDB).
-
-## 3.6. Phân công thực hiện chi tiết theo 05 tầng kiến trúc
-
-Khác với giai đoạn khảo cứu tài liệu ban đầu, ở giai đoạn triển khai đề tài `OpenML-LakeOpt`, mỗi thành viên lớp `DCT123C4` chịu trách nhiệm trực tiếp phát triển mã nguồn, kiểm thử và bàn giao sản phẩm kỹ thuật cho các tầng kiến trúc và gói công việc tương ứng (bảo đảm phân bổ khối lượng đồng đều **25% mỗi thành viên**):
-
-| Thành viên & MSSV | Vai trò & Gói việc phụ trách | Nhiệm vụ kỹ thuật triển khai cụ thể | Mô-đun bàn giao & Tiêu chí hoàn thành |
-| :--- | :--- | :--- | :--- |
-| **Võ Huỳnh Minh Sang** (`3123411256`) | **Chủ nhiệm đề tài / Nhóm trưởng** — Chủ trì **WP1, WP4, WP6**; phụ trách **Tầng 2** & **Tầng 5** | Điều phối tiến độ chung và họp báo cáo GVHD; thiết kế giao thức truyền gợi ý ngữ nghĩa $\mathcal{H}$; triển khai nâng cấp bảng **Delta Lake ACID** (phân vùng, `OPTIMIZE`, Z-Order, *Time Travel*); xây dựng đường ống **tf.data** (`AUTOTUNE`, bộ nhớ đệm chia sẻ liên tác vụ); tổng biên tập báo cáo tổng kết và bài báo khoa học. | Mô-đun `semantic_hints/` & `delta_table_manager/` vận hành ACID ổn định; đường ống `tfdata_pipeline/` chạy 10 lượt dò siêu tham số không đọc lặp S3; Bản thảo bài báo khoa học (chuẩn IEEE) và Báo cáo tổng kết NCKHSV hoàn chỉnh. |
-| **Nguyễn Đình Cường** (`3123411043`) | **Thành viên 2** — Chủ trì **WP2**, phối hợp **WP5**; phụ trách **Tầng 1** & **MinIO S3** | Triển khai, tối ưu hạ tầng lưu trữ đối tượng **MinIO (S3)** trên Docker; xây dựng kịch bản nạp đầy đủ *PaySim* (6,36M dòng) và sinh chuẩn *TPCx-AI UC10* (`SF1`–`SF10`); thực nghiệm so sánh cấu hình nén cột (**Parquet Zstd/Snappy/Dictionary/RLE**) kết hợp đẩy phép chiếu/lọc sớm theo nguyên lý *BtrBlocks*; đo đạc tỷ lệ nén và lưu lượng đọc S3. | Cụm `docker-compose.yml` chuẩn hóa 5 tầng; bộ nạp & chuẩn hóa dữ liệu `data_loader/`; mô-đun tối ưu lưu trữ Tầng 1 và báo cáo định lượng dung lượng đĩa – băng thông S3 cho cấu hình `B0`, `S1`. |
-| **Châu Quốc Bảo** (`3123411024`) | **Thành viên 3** — Chủ trì **WP3 (Tầng 3), WP5**; phụ trách **DuckDB/Arrow** & **Benchmark** | Cài đặt luồng đọc trực tiếp bảng Delta Lake bằng động cơ vector hóa C++/SIMD **DuckDB** và chuyển giao sang Python qua **Apache Arrow Zero-copy** (thay thế vai trò mã nguồn đóng *Photon*); lập trình khung chạy tự động **Giao thức Kiểm chứng 5 bước tăng dần** (`B0`, `S1`–`S5`), thu thập tự động Median/P95/CPU/RAM ở chế độ *Cold/Warm Cache*, chạy kiểm định thống kê và vẽ biểu đồ kết quả. | Mô-đun `vectorized_engine/` (DuckDB + Arrow Zero-copy); khung tự động hóa `benchmark_runner/` tái lập 100% 06 cấu hình đối chứng; bộ số liệu thực nghiệm JSON/CSV và chuỗi biểu đồ định lượng chuẩn 300 DPI. |
-| **Nguyễn Hoàng Long** (`3123411179`) | **Thành viên 4** — Chủ trì **WP3 (Tầng 4)**, phối hợp **WP4, WP5**; phụ trách **Feature Store** & **ML** | Thiết kế và lập trình mô-đun **Feature Store Point-in-Time Join** lấy cảm hứng từ *FeathrPO* (rút gọn *Semijoin* theo `[min_ts, max_ts]`, kiểm tra phân bố phân vị, tái sử dụng đặc trưng *delta*); xây dựng bộ kiểm thử tự động xác minh **0% Data Leakage**; huấn luyện, tinh chỉnh và đối chứng 03 mô hình phát hiện gian lận (*LightGBM, XGBoost, MLP*) theo **PR-AUC, ROC-AUC, F1-Score** và tổng hợp đánh đổi liên tầng. | Mô-đun `feature_store_pit/` kèm bộ unit test vượt qua 100% kiểm chứng chống rò rỉ dữ liệu; kịch bản huấn luyện & đánh giá mô hình gian lận `fraud_models/`; bảng đối chiếu chất lượng mô hình và phân tích đánh đổi 5 tầng. |
-
-## 3.7. Kết quả mong muốn theo từng tầng, sản phẩm đầu ra và khả năng ứng dụng thực tiễn
-
-Để bảo đảm mọi hạng mục phân công đều gắn với đầu ra đo lường được và có giá trị chuyển giao rõ ràng, nhóm xác lập hệ thống **chỉ tiêu kết quả mong muốn theo từng tầng kiến trúc**, **danh mục sản phẩm khoa học – công nghệ cam kết bàn giao** và **khả năng ứng dụng thực tiễn** của toàn khung giải pháp `OpenML-LakeOpt`.
-
-### 3.7.1. Ma trận tiến độ và kết quả mong muốn theo từng tầng kiến trúc
-
-Mỗi tầng trong kiến trúc 5 tầng `OpenML-LakeOpt` được gắn chặt với người phụ trách, mốc tiến độ cụ thể và ngưỡng kết quả mong muốn có thể kiểm chứng khách quan trên hai tập dữ liệu tài chính (*PaySim* 6,36 triệu dòng và *TPCx-AI UC10*):
-
-| Tầng kiến trúc | Phụ trách & Tiến độ | Kết quả mong muốn định lượng & định tính (KPI) | Phương thức kiểm chứng nghiệm thu |
-| :--- | :--- | :--- | :--- |
-| **Tầng 1:** Định dạng tệp cột & Lưu trữ MinIO S3 | Nguyễn Đình Cường *(WP2: 01–02/2027)* | Giảm **75%–82%** dung lượng đĩa so với JSON thô (≥ 50% so với CSV) bằng Parquet (`Zstd`/`Snappy`/`Dict`/`RLE`); cắt giảm **40%–60%** lượng byte đọc từ MinIO S3 nhờ đẩy phép chiếu/lọc sớm theo tập cột thực dùng $\mathcal{C}_{\text{used}}$; toàn vẹn dữ liệu nạp `100%`. | So sánh dung lượng đĩa, lưu lượng đọc S3 và hàm băm `SHA-256` giữa `S1` và `B0`. |
-| **Tầng 2:** Bảng giao dịch ACID Delta Lake & Z-Order | Võ Huỳnh Minh Sang *(WP1–WP2: 12/2026–02/2027)* | Vận hành ổn định Medallion (`Bronze → Silver → Gold`) trên `_delta_log`; `OPTIMIZE` giảm **≥ 80%** số tệp nhỏ; phân vùng thời gian + **Z-Order** theo gợi ý $\mathcal{H}$ đạt tỷ lệ bỏ qua tệp (*Data Skipping*) **60%–75%**; tái lập chính xác **100%** phiên bản dữ liệu huấn luyện qua *Time Travel*. | Đọc nhật ký `_delta_log`, đo số tệp quét thực tế của `S2` so với `S1` và kiểm thử khôi phục phiên bản. |
-| **Tầng 3:** Động cơ thực thi vector hóa DuckDB + Arrow | Châu Quốc Bảo *(WP3: 03–04/2027)* | Thay thế hoàn toàn lớp đọc/biến đổi Spark JVM bằng **DuckDB (C++/SIMD) + Apache Arrow Zero-copy**; rút ngắn **2,0×–3,5×** thời gian truy vấn lát cắt thời gian và giảm **≥ 50%** đỉnh bộ nhớ RAM / chi phí tuần tự hóa khi chuyển bảng sang Python ML. | Đo thời gian thực thi (Median, P95) và đỉnh RAM (`psutil`/`tracemalloc`) của `S3` so với `B0`/`S2`. |
-| **Tầng 4:** Feature Store *Point-in-Time Join* & Mô hình ML | Nguyễn Hoàng Long *(WP3–WP4: 03–05/2027)* | Đạt **0% rò rỉ dữ liệu tương lai** ($t_{\text{feat}} \le t_{\text{obs}}$ trên mọi giao dịch); tăng tốc phép ghép PIT Join **1,8×–2,8×** nhờ *Semijoin* và tái sử dụng lát cắt *delta*; chất lượng phân loại gian lận (*LightGBM, XGBoost, MLP*) giữ ổn định với độ lệch **PR-AUC, ROC-AUC, F1-Score < ±0,5%** so với `B0`. | Chạy bộ unit test kiểm tra nhân quả thời gian (`100%` pass) và đối chiếu chỉ số ML trên tập kiểm thử 15% cuối. |
-| **Tầng 5:** Đường ống nạp `tf.data` & Bộ nhớ đệm chia sẻ | Võ Huỳnh Minh Sang *(WP4: 04–05/2027)* | Tăng thông lượng nạp mẫu (`samples/giây`) **2,0×–4,0×** so với nạp Python tuần tự nhờ `interleave`/`map`/`prefetch`/`AUTOTUNE`; giảm **60%–75%** tổng thời gian chuẩn bị dữ liệu trên chuỗi **10 lượt dò siêu tham số** liên tiếp nhờ bộ nhớ đệm chia sẻ theo $(\text{delta\_version}, \mathcal{H})$. | Đo thông lượng nạp mẫu và tổng thời gian chạy 10 lượt tuning của `S5` ở hai chế độ *Cold/Warm Cache*. |
-| **Toàn hệ thống đầu-cuối (`S5` vs `B0`)** | Cả nhóm 4 thành viên *(WP5–WP6: 05–07/2027)* | Rút ngắn tổng thời gian chuẩn bị – nạp tập huấn luyện đầu-cuối đạt mục tiêu **40%–60%** (kiểm định *Mann-Whitney U / Wilcoxon*, $p < 0,05$, tối thiểu 05 lần lặp độc lập); khả năng mở rộng ổn định từ `SF1` đến `SF10`; tái lập `100%` bằng một lệnh Docker Compose. | Chạy trọn bộ benchmark 5 bước tự động (`B0`, `S1`–`S5`), xuất báo cáo thống kê và kiểm chứng tái lập trên máy sạch. |
-
-### 3.7.2. Danh mục sản phẩm khoa học – công nghệ và yêu cầu chất lượng cần đạt
-
-Ngoài *Báo cáo tổng kết đề tài*, nhóm cam kết bàn giao đầy đủ **04 nhóm sản phẩm khoa học và công nghệ** đáp ứng yêu cầu chất lượng cụ thể sau:
-
-| STT | Chủng loại sản phẩm | Mô tả chi tiết và yêu cầu về chất lượng cần đạt | Số lượng (đơn vị) |
+| STT | Chủng loại sản phẩm | Mô tả chi tiết và yêu cầu chất lượng dự kiến | Số lượng |
 | :-: | :--- | :--- | :-: |
-| **1** | **Bài báo khoa học** | Trình bày đầy đủ kiến trúc khung tối ưu hóa xuyên tầng `OpenML-LakeOpt`, cơ chế truyền gợi ý ngữ nghĩa và kết quả thực nghiệm kiểm chứng đầu-cuối 5 bước trên bài toán phát hiện gian lận tài chính (*PaySim*, *TPCx-AI UC10*); gửi đăng **Tạp chí Khoa học Trường Đại học Sài Gòn** hoặc **Kỷ yếu Hội thảo Khoa học Sinh viên / Hội nghị quốc gia chuyên ngành CNTT (FAIR/RIVF)**; tuân thủ chuẩn trích dẫn IEEE và quy định về liêm chính học thuật. | **01 bài** |
-| **2** | **Sản phẩm phần mềm — Bộ khung mã nguồn mở `OpenML-LakeOpt`** | Kho mã nguồn mở công khai trên GitHub đóng gói hoàn chỉnh bằng Docker Compose gồm 05 phân hệ: (i) Hạ tầng lưu trữ cột MinIO S3 + bộ nạp dữ liệu (`data_loader/`); (ii) Bộ quản trị bảng Delta Lake & gợi ý ngữ nghĩa (`semantic_hints/`, `delta_table_manager/`); (iii) Lớp đọc vector hóa DuckDB + Arrow Zero-copy (`vectorized_engine/`); (iv) Mô-đun Feature Store PIT Join kèm bộ kiểm thử đơn vị 0% Data Leakage (`feature_store_pit/`); (v) Đường ống `tf.data` chia sẻ & kịch bản huấn luyện mô hình gian lận (`tfdata_pipeline/`, `fraud_models/`). Yêu cầu cài đặt chạy thông suốt trên máy tính cấu hình phổ thông (RAM ≥ 16 GB). | **01 bộ** |
-| **3** | **Bộ công cụ kiểm chứng và tập dữ liệu kết quả thực nghiệm mở** | Khung chạy tự động **Giao thức Kiểm chứng Đầu-Cuối 5 bước tăng dần** (`benchmark_runner/`) cho 06 cấu hình (`B0`, `S1`–`S5`) tách biệt *Cold/Warm Cache*, kèm tập số liệu đo đạc định lượng (`JSON/CSV`), kịch bản kiểm định thống kê phi tham số và mã Python xuất toàn bộ biểu đồ chuẩn 300 DPI giúp tái lập 100% kết quả công bố. | **01 bộ** |
-| **4** | **Tài liệu hướng dẫn triển khai và học liệu thực hành mở** | Bộ tài liệu kỹ thuật hướng dẫn cài đặt từng bước (README, sơ đồ kiến trúc, kịch bản lab thực hành Lakehouse–MLOps) và bộ khuyến nghị cấu hình tối ưu xuyên tầng theo quy mô dữ liệu dành cho sinh viên và kỹ sư dữ liệu. | **01 bộ** |
+| 1 | Bài báo khoa học | Trình bày kiến trúc `OpenML-LakeOpt`, cơ chế truyền gợi ý ngữ nghĩa và kết quả kiểm chứng năm bước trên PaySim và TPCx-AI UC10; gửi đăng Tạp chí Khoa học Trường Đại học Sài Gòn, Kỷ yếu Hội thảo Khoa học Sinh viên hoặc hội nghị quốc gia FAIR, RIVF theo chuẩn trích dẫn IEEE. | 01 bài |
+| 2 | Phần mềm mã nguồn mở `OpenML-LakeOpt` | Kho mã nguồn công khai trên GitHub đóng gói Docker Compose gồm năm phân hệ `data_loader/`, `semantic_hints/` và `delta_table_manager/`, `vectorized_engine/`, `feature_store_pit/`, `tfdata_pipeline/` và `fraud_models/`, chạy ổn định trên máy phổ thông RAM từ 16 GB. | 01 bộ |
+| 3 | Bộ công cụ kiểm chứng và dữ liệu kết quả | Khung chạy tự động `benchmark_runner/` cho sáu cấu hình `B0` và `S1`–`S5` tách Cold và Warm Cache, đi kèm số liệu JSON/CSV, kịch bản kiểm định thống kê và mã vẽ biểu đồ 300 DPI giúp tái lập 100% kết quả. | 01 bộ |
+| 4 | Tài liệu kỹ thuật và học liệu thực hành | Hướng dẫn cài đặt từng bước, sơ đồ kiến trúc, kịch bản thực hành Lakehouse kết hợp MLOps và bảng khuyến nghị cấu hình tối ưu theo quy mô dữ liệu dành cho sinh viên và kỹ sư dữ liệu. | 01 bộ |
 
-*Cam kết của chủ nhiệm và nhóm thực hiện đề tài:* Toàn bộ thiết kế, mã nguồn tích hợp, số liệu thực nghiệm và sản phẩm công bố của đề tài được thực hiện trung thực, có trích dẫn minh bạch các công trình nền tảng và không trùng lặp với bất kỳ công trình khoa học nào đã công bố trước đó.
+Về khả năng ứng dụng thực tiễn, bộ sản phẩm hướng tới ba địa chỉ sử dụng cụ thể. Tại Khoa Công nghệ Thông tin, Trường Đại học Sài Gòn, bộ mã nguồn Docker chạy trên máy phòng thực hành không cần tài khoản đám mây trả phí nên có thể đưa trực tiếp vào bài thực hành cho các học phần Dữ liệu lớn, Kho dữ liệu và Học máy. Tại các doanh nghiệp vừa và nhỏ cùng tổ chức Fintech trong nước, kiến trúc 100% mã nguồn mở giúp triển khai bài toán phát hiện gian lận, chấm điểm tín dụng hoặc phòng chống rửa tiền (AML) ngay trên máy chủ nội bộ mà không chịu phí bản quyền nền tảng đám mây đóng. Trong cộng đồng nghiên cứu khoa học dữ liệu, giao thức kiểm chứng năm bước kèm bộ kiểm thử 0% rò rỉ cung cấp mốc đối chứng mở để đánh giá khách quan các thuật toán lưu trữ, truy vấn và nạp dữ liệu mới.
 
-### 3.7.3. Khả năng sử dụng thực tiễn và địa chỉ ứng dụng
+## 3.6. Dự trù kinh phí và hiệu quả kinh tế kỹ thuật
 
-Sản phẩm đầu ra của đề tài không chỉ có ý nghĩa học thuật mà sở hữu **khả năng triển khai sử dụng thực tiễn cao** cho ba nhóm đối tượng và địa chỉ ứng dụng cụ thể:
+Tổng kinh phí dự trù cho chu kỳ thực hiện 08 tháng là 15.000.000 đồng, bằng chữ là Mười lăm triệu đồng chẵn. Cơ cấu dự trù được xây dựng theo đặc thù kinh tế kỹ thuật của dự án kỹ sư dữ liệu và học máy, phân bổ hợp lý giữa công lao động phát triển phần mềm, hạ tầng tính toán đám mây cho kiểm chứng mở rộng, thiết bị sao lưu dữ liệu và chi phí công bố, nghiệm thu.
 
-1. **Ứng dụng trực tiếp trong đào tạo và nghiên cứu tại Trường Đại học Sài Gòn (Khoa Công nghệ Thông tin):**
-   - Bộ mã nguồn `OpenML-LakeOpt` đóng gói bằng Docker vận hành trực tiếp trên máy tính phòng thực hành phổ thông (không cần tài khoản đám mây trả phí), có thể đưa ngay vào làm **bài thực hành chuẩn hóa / đồ án mẫu** cho các học phần *Nhập môn Dữ liệu lớn*, *Kho dữ liệu*, *Học máy* và *Phương pháp Nghiên cứu Khoa học*.
-   - Giúp sinh viên tiếp cận trọn vẹn tư duy kỹ thuật hệ thống đầu-cuối (từ lưu trữ đối tượng S3, bảng ACID Delta Lake, truy vấn vector hóa DuckDB/Arrow, xây dựng Feature Store chống rò rỉ dữ liệu đến tối ưu đường ống huấn luyện `tf.data`).
-2. **Ứng dụng tại doanh nghiệp vừa và nhỏ (SMEs) và các tổ chức Tài chính – Fintech Việt Nam:**
-   - Giải quyết bài toán thực tế về chi phí và bảo mật dữ liệu: nhiều doanh nghiệp Fintech/ngân hàng vừa và nhỏ cần huấn luyện lặp lại mô hình **phát hiện gian lận giao dịch, chấm điểm tín dụng hoặc phòng chống rửa tiền (AML)** trên dữ liệu chuỗi thời gian nhạy cảm, nhưng bị rào cản chi phí bản quyền đắt đỏ của nền tảng đám mây đóng (Databricks/Photon) hoặc yêu cầu lưu trữ dữ liệu nội bộ (*on-premise*).
-   - Khung `OpenML-LakeOpt` cung cấp bản thiết kế tham chiếu **100% mã nguồn mở (*no vendor lock-in*)**, dễ dàng triển khai ngay trên cụm máy chủ nội bộ của doanh nghiệp để rút ngắn chu kỳ huấn luyện mô hình, loại bỏ lỗi rò rỉ dữ liệu thời gian và tiết kiệm đáng kể chi phí vận hành hạ tầng.
-3. **Ứng dụng làm chuẩn đối chứng mở cho cộng đồng nghiên cứu khoa học dữ liệu:**
-   - **Giao thức kiểm chứng đầu-cuối 5 bước tăng dần** cùng bộ kiểm thử **0% Data Leakage** cung cấp một hệ quy chiếu thống nhất, công bằng và tái lập được để các nhóm nghiên cứu kế tiếp đánh giá khách quan các thuật toán nén cột mới, động cơ SQL mới hoặc chiến lược lưu đệm mới trong chuỗi hạ tầng ML đầu-cuối.
-
-## 3.8. Dự trù kinh phí và nguồn lực thực hiện
-
-### 3.8.1. Dự trù kinh phí thực hiện đề tài (3.000.000 đồng)
-
-Tổng kinh phí dự trù thực hiện đề tài là **3.000.000 đồng** *(Ba triệu đồng chẵn — nguồn Ngân sách Nhà nước dành cho đề tài nghiên cứu khoa học sinh viên cấp Trường Loại C; nguồn kinh phí khác: 0 đồng)*. Bảng phân bổ chi tiết các khoản chi được xây dựng sát với nội dung và phương pháp nghiên cứu như sau:
-
-| TT | Hạng mục và nội dung chi tiết | Kinh phí (đồng) | Tỷ trọng | Mục đích sử dụng & Yêu cầu chứng từ |
+| STT | Hạng mục và nội dung chi tiết | Kinh phí (đồng) | Tỷ trọng | Cơ sở tính toán và yêu cầu chứng từ |
 | :-: | :--- | --: | :-: | :--- |
-| **1** | **Chi tiền công thực hiện đề tài** *(Tổng mục 1)* | **2.000.000** | **66,7%** | Thanh toán thù lao nghiên cứu theo bảng phân công thành viên |
-| 1.1 | Thù lao chủ nhiệm đề tài, quản lý và điều phối chung | 500.000 | 16,7% | Điều phối tiến độ 08 tháng, rà soát chất lượng và ghép nối 5 tầng |
-| 1.2 | Điều tra, khảo sát ban đầu, xây dựng đề cương và thuyết minh | 500.000 | 16,7% | Khảo cứu 05 công trình lõi, hoàn thiện thuyết minh và thiết kế kiến trúc |
-| 1.3 | Nghiên cứu kỹ thuật, tổng hợp tài liệu và viết báo cáo tổng kết | 1.000.000 | 33,3% | Triển khai mã nguồn `OpenML-LakeOpt`, viết báo cáo tổng kết & bài báo |
-| **2** | **Chi thuê khoán chuyên môn** *(Tổng mục 2)* | **400.000** | **13,3%** | Hỗ trợ kỹ thuật đo đạc và xử lý số liệu thực nghiệm |
-| 2.1 | Phân tích mẫu thí nghiệm, đo đạc và xử lý kết quả benchmark | 400.000 | 13,3% | Kiểm định thống kê đa quy mô (`PaySim`, `TPCx-AI UC10`) & chuẩn hóa số liệu |
-| **3** | **Mua nguyên vật liệu, tài liệu nghiên cứu** *(Tổng mục 3)* | **200.000** | **6,7%** | Phải có hóa đơn hợp lệ *(xuất hóa đơn VAT nếu vượt quá 200.000đ)* |
-| 3.1 | Tài liệu tham khảo và học liệu chuyên khảo | 200.000 | 6,7% | Bổ sung tài liệu chuyên sâu về Lakehouse, Feature Store và MLOps |
-| **4** | **Chi phí khác** *(Tổng mục 4)* | **400.000** | **13,3%** | Phải có hóa đơn hợp lệ *(xuất hóa đơn VAT nếu vượt quá 200.000đ)* |
-| 4.1 | Phí tham dự hội nghị / hội thảo khoa học chuyên ngành | 200.000 | 6,7% | Tham dự hội thảo chuyên ngành và trình bày kết quả nghiên cứu |
-| 4.2 | In ấn, photocopy và đóng quyển tài liệu nghiệm thu | 200.000 | 6,7% | In thuyết minh, báo cáo tổng kết, biểu đồ màu và hồ sơ bảo vệ |
-| | **TỔNG KINH PHÍ THỰC HIỆN ĐỀ TÀI** | **3.000.000** | **100,0%** | *Bằng chữ: Ba triệu đồng chẵn.* |
+| **1** | **Chi công lao động kỹ sư nghiên cứu và phát triển phần mềm** | **9.000.000** | **60,0%** | Phân bổ theo khối lượng gói việc WP1–WP6 và bảng phân công |
+| 1.1 | Thiết kế kiến trúc xuyên tầng, quản lý kỹ thuật và điều phối hệ thống | 2.500.000 | 16,7% | Chủ nhiệm điều phối 08 tháng và ghép nối năm tầng |
+| 1.2 | Lập trình năm tầng `OpenML-LakeOpt`, Feature Store PIT Join và kiểm thử | 4.500.000 | 30,0% | Bốn thành viên triển khai mã nguồn và kiểm thử 0% rò rỉ |
+| 1.3 | Tự động hóa benchmark, kiểm định thống kê, viết báo cáo và bài báo | 2.000.000 | 13,3% | Xử lý số liệu đa quy mô và bản thảo chuẩn IEEE |
+| **2** | **Chi thuê hạ tầng tính toán và lưu trữ đám mây thực nghiệm** | **3.600.000** | **24,0%** | Hóa đơn điện tử dịch vụ đám mây theo sử dụng thực tế |
+| 2.1 | Thuê máy chủ ảo 16 vCPU, 64 GB RAM, NVMe 500 GB đo kiểm độc lập trên máy sạch cho `PaySim` và `TPCx-AI UC10` (`SF1`–`SF10`) | 2.400.000 | 16,0% | 800.000 đ/tháng × 3 tháng giai đoạn WP3–WP5, tách nhiễu nền Cold/Warm Cache |
+| 2.2 | Thuê GPU đám mây NVIDIA T4/L4 theo giờ dò siêu tham số MLP trên `tf.data` | 1.200.000 | 8,0% | 400.000 đ/tháng × 3 tháng giai đoạn WP4–WP5 |
+| **3** | **Chi thiết bị lưu trữ dự phòng và sao lưu dữ liệu** | **1.000.000** | **6,7%** | Hóa đơn bán lẻ hoặc hóa đơn VAT hợp lệ |
+| 3.1 | Ổ cứng di động SSD 500 GB sao lưu dữ liệu chuẩn, ảnh Docker và nhật ký đo | 1.000.000 | 6,7% | Lưu trữ bộ tái lập hoàn chỉnh nộp kèm nghiệm thu |
+| **4** | **Chi công bố khoa học, in ấn và hoàn thiện hồ sơ** | **1.400.000** | **9,3%** | Hóa đơn, biên lai hợp lệ theo quy định tài chính |
+| 4.1 | Lệ phí phản biện và đăng bài tại hội nghị CNTT hoặc tạp chí khoa học | 800.000 | 5,3% | Hỗ trợ công bố 01 bài báo khoa học sản phẩm đề tài |
+| 4.2 | In màu sơ đồ, biểu đồ 300 DPI và đóng quyển đề cương, báo cáo tổng kết | 600.000 | 4,0% | 04 bộ hồ sơ hoàn chỉnh × 150.000 đ/bộ |
+| | **TỔNG KINH PHÍ THỰC HIỆN ĐỀ TÀI** | **15.000.000** | **100,0%** | *Bằng chữ: Mười lăm triệu đồng chẵn.* |
 
-### 3.8.2. Nguồn lực hạ tầng kỹ thuật và đánh giá hiệu quả chi phí triển khai
-
-Mặc dù ngân sách tài chính ở mức tiết kiệm của đề tài sinh viên (**3.000.000 đồng**), dự án vẫn hoàn toàn khả thi về mặt kỹ thuật nhờ chiến lược tối ưu tổng chi phí sở hữu (*Total Cost of Ownership — TCO*) dựa trên ba nguồn lực tận dụng thực tế:
-
-| Nhóm nguồn lực | Cấu hình / Công cụ triển khai thực tế của nhóm | Chi phí phát sinh | Giá trị tiết kiệm so với giải pháp thương mại |
-| :--- | :--- | --: | :--- |
-| **Phần mềm & Công nghệ 5 tầng** | 100% mã nguồn mở đóng gói Docker: **MinIO (S3)**, **Apache Parquet**, **Delta Lake**, **DuckDB**, **Apache Arrow**, **Python Feature Store**, **TensorFlow tf.data**, **LightGBM/XGBoost/MLP** | **0 đ** | Triệt tiêu hoàn toàn phí bản quyền và phí tính toán theo giờ (*DBU/Cloud Compute*) so với thuê cụm Databricks + Photon (ước tính tốn 15–30 triệu đồng cho 08 tháng thử nghiệm lặp lại). |
-| **Hạ tầng phần cứng thí nghiệm** | Tận dụng 04 máy tính cá nhân của thành viên (`CPU ≥ 8 luồng`, `RAM 16–32 GB`, `SSD NVMe ≥ 512 GB`) kết hợp máy chủ phòng thực hành Khoa CNTT – ĐH Sài Gòn | **0 đ** | Đủ năng lực vận hành cụm container giả lập phân tán, nạp đầy đủ tập *PaySim* (6,36M giao dịch) và đo *Cold/Warm Cache* trên *TPCx-AI UC10* (`SF1`–`SF10`). |
-| **Dữ liệu & Quản trị mã nguồn** | Bộ dữ liệu học thuật mở *PaySim* (Kaggle), bộ sinh chuẩn *TPCx-AI*, quản lý phiên bản Git/GitHub và tự động hóa kiểm thử cục bộ | **0 đ** | Bảo đảm tính minh bạch, không phát sinh chi phí mua dữ liệu thương mại và cho phép cộng đồng tái lập 100% thực nghiệm. |
-
-Sự kết hợp giữa **nguyên mẫu tiền đề đã kiểm chứng**, **kế hoạch 06 gói công việc phân kỳ rõ ràng**, **phân công gắn trách nhiệm từng thành viên** và **dự trù kinh phí 3.000.000 đồng tối ưu bằng 100% công nghệ mã nguồn mở** giúp đề xuất `OpenML-LakeOpt` chuyển từ khung ý tưởng học thuật thành một kế hoạch thực thi cụ thể, đo lường được và khả thi cao ngay trong điều kiện nghiên cứu sinh viên tại Trường Đại học Sài Gòn.
+Xét về hiệu quả kinh tế kỹ thuật, mức dự trù 15.000.000 đồng cân bằng giữa chi phí thù lao kỹ sư và chất lượng môi trường thực nghiệm nhờ hai lựa chọn thiết kế. Thứ nhất, toàn bộ ngăn xếp phần mềm năm tầng đều là mã nguồn mở đóng gói trên Docker nên chi phí bản quyền bằng 0 đồng, tiết kiệm đáng kể so với việc thuê cụm thương mại Databricks và Photon ước tính từ 30 đến 50 triệu đồng cho cùng khối lượng thử nghiệm 08 tháng. Thứ hai, giai đoạn lập trình và kiểm thử đơn vị cục bộ tận dụng 04 máy tính cá nhân của thành viên có CPU từ 8 luồng, RAM 16 đến 32 GB, SSD NVMe từ 512 GB cùng máy chủ phòng thực hành Khoa Công nghệ Thông tin, chỉ dành 3.600.000 đồng thuê tài nguyên đám mây theo nhu cầu trong 03 tháng cao điểm WP3 đến WP5 để bảo đảm kết quả đo `SF10` và huấn luyện GPU có độ tin cậy cao.
 
 ---
 
-# CHƯƠNG 4: PHẢN BIỆN ĐÁNH ĐỔI LIÊN TẦNG, KIỂM SOÁT RỦI RO VÀ LỘ TRÌNH PHÁT TRIỂN
+# CHƯƠNG 4: ĐÁNH ĐỔI KỸ THUẬT, RỦI RO VÀ ĐỊNH HƯỚNG MỞ RỘNG
 
-Chương 4 phân tích năm cặp đánh đổi kỹ thuật khi tích hợp đồng thời năm tầng, làm rõ các điều kiện triển khai – hạn chế hiện tại cùng biện pháp kiểm soát rủi ro, và xác lập lộ trình phát triển ba giai đoạn hướng tới *AI-Ready Lakehouse* nhằm giải đáp trọn vẹn RQ3.
+## 4.1. Phân tích năm cặp đánh đổi kỹ thuật liên tầng
 
-## 4.1. Phân tích năm cặp đánh đổi kỹ thuật xuyên tầng
+Khi ghép đồng thời năm tầng vào một đường ống duy nhất, việc tối ưu một chỉ tiêu có thể tạo áp lực ngược lên tầng kế cận. Bảng dưới đây phân tích trước năm cặp đánh đổi kỹ thuật và phương án cân bằng dự kiến áp dụng trong `OpenML-LakeOpt`.
 
-| Cặp tầng liên kết | Sự đánh đổi (Trade-off) | Phân tích kỹ thuật và cách xử lý trong `OpenML-LakeOpt` |
-| :--- | :--- | :--- |
-| Tầng 1 ↔ Tầng 2 | Tốc độ giải nén tối đa vs. Độ phổ cập chuẩn mở | Nén nhẹ kiểu BtrBlocks giải nén nhanh vượt trội nhưng thiếu tương thích sẵn với hệ sinh thái Delta Lake; `OpenML-LakeOpt` cân bằng bằng Parquet cấu hình nhẹ (`Snappy`/`Zstd` mức thấp + Dictionary/RLE) kết hợp đẩy phép chiếu sớm. |
-| Tầng 2 ↔ Tầng 3 | Tính nhất quán ACID chặt vs. Độ trễ ghi thời gian thực | Nhật ký `_delta_log` và OCC đảm bảo ACID/Time Travel nhưng dễ xung đột khi ghi nhỏ liên tục; khắc phục bằng gom lô micro-batch và chạy `OPTIMIZE` định kỳ. |
-| Tầng 3 ↔ Tầng 4 | Tốc độ Vectorized C++/SIMD vs. Tính linh hoạt UDF Python/ML | Động cơ C++ (Photon/DuckDB) tăng tốc mạnh toán tử SQL nhưng suy giảm khi rơi về Python UDF; giải quyết bằng viết phép *ASOF/PIT Join* trực tiếp trong SQL vector hóa và truyền bảng đặc trưng qua Apache Arrow Zero-copy. |
-| Tầng 4 ↔ Object Store | Tính toán sẵn (*Pre-computation*) vs. Chi phí lưu trữ & Độ tươi | Vật chất hóa toàn bộ đặc trưng gây phình dung lượng đĩa, còn tính động lại tốn CPU; giải quyết bằng tái sử dụng lát cắt *delta* theo ngân sách dung lượng. |
-| Tầng 4 ↔ Tầng 5 & GPU/CPU | Tiền xử lý trực tuyến linh hoạt vs. Băng thông mạng & Tính lặp lại | `tf.data` tránh phình đĩa nhưng đọc lặp dữ liệu khi dò siêu tham số; giải quyết bằng cơ chế gợi ý ngữ nghĩa cắt cột sớm kết hợp bộ nhớ đệm chia sẻ theo khóa băm $(\text{delta\_version}, \mathcal{H})$. |
+| STT | Cặp tầng liên kết | Nội dung đánh đổi | Phương án xử lý dự kiến trong `OpenML-LakeOpt` |
+| :-: | :--- | :--- | :--- |
+| 1 | Tầng 1 và Tầng 2 | Tốc độ giải nén tối đa so với độ phổ cập chuẩn mở | Nén nhẹ kiểu BtrBlocks giải nén nhanh hơn nhưng thiếu tương thích sẵn với Delta Lake; cân bằng bằng Parquet cấu hình nhẹ gồm Snappy hoặc Zstd mức thấp, Dictionary, RLE cùng đẩy phép chiếu sớm. |
+| 2 | Tầng 2 và Tầng 3 | Tính nhất quán ACID chặt so với độ trễ ghi thời gian thực | Nhật ký `_delta_log` và OCC bảo đảm ACID, Time Travel nhưng dễ xung đột khi ghi nhỏ liên tục; khắc phục bằng gom lô micro-batch và chạy `OPTIMIZE` định kỳ. |
+| 3 | Tầng 3 và Tầng 4 | Tốc độ C++/SIMD so với độ linh hoạt của UDF Python ML | Động cơ C++ tăng tốc mạnh toán tử SQL nhưng suy giảm nếu gọi Python UDF; xử lý bằng viết phép `ASOF` và PIT Join trực tiếp trong SQL vector hóa rồi chuyển bảng qua Apache Arrow Zero-copy. |
+| 4 | Tầng 4 và Object Store | Tính toán sẵn đặc trưng so với chi phí đĩa và độ tươi dữ liệu | Vật chất hóa toàn bộ đặc trưng gây phình dung lượng đĩa, còn tính động lại tốn CPU; giải quyết bằng tái sử dụng lát cắt delta trong giới hạn ngân sách dung lượng. |
+| 5 | Tầng 4 và Tầng 5 | Tiền xử lý trực tuyến linh hoạt so với băng thông mạng và tính lặp | `tf.data` tránh lưu trùng dữ liệu nhưng đọc lặp khi dò siêu tham số; khắc phục bằng gợi ý ngữ nghĩa cắt cột sớm kết hợp bộ nhớ đệm chia sẻ theo khóa $(\text{delta\_version}, \mathcal{H})$. |
 
-## 4.2. Điều kiện triển khai, hạn chế hiện tại và kiểm soát rủi ro kỹ thuật
+## 4.2. Điều kiện triển khai và phương án kiểm soát rủi ro
 
-Bên cạnh các nhóm đối tượng và địa chỉ ứng dụng đã xác lập tại Mục 3.7.3 (đào tạo đại học, doanh nghiệp Fintech/SMEs và cộng đồng nghiên cứu mở), việc vận hành `OpenML-LakeOpt` trong thực tiễn cần lưu ý ba điều kiện biên và biện pháp kiểm soát rủi ro kỹ thuật sau:
-- **Giới hạn bộ nhớ trên máy đơn (*Single-node Memory Envelope*):** Động cơ vector hóa DuckDB đạt tốc độ vượt trội khi dữ liệu trung gian vừa bộ nhớ RAM; với tập *TPCx-AI UC10* ở quy mô `SF10` hoặc dữ liệu doanh nghiệp vượt 32 GB, cần bật cơ chế tràn đĩa tạm (*out-of-core spilling* trên SSD NVMe) và phân mảnh cửa sổ thời gian khi thực hiện *Point-in-Time Join*.
-- **Phạm vi kiểu dữ liệu giai đoạn hiện tại:** Phiên bản v1.0 của `OpenML-LakeOpt` tập trung tối ưu cho dữ liệu bảng có cấu trúc và chuỗi thời gian giao dịch tài chính; các loại dữ liệu phi cấu trúc (hình ảnh, văn bản chứng từ, vector nhúng LLM) được quy hoạch cho Giai đoạn 2 của lộ trình phát triển.
-- **Kỷ luật đồng bộ phiên bản đặc trưng:** Cơ chế bộ nhớ đệm chia sẻ theo khóa băm $(\text{delta\_version}, \mathcal{H})$ yêu cầu mọi thay đổi về logic tính đặc trưng hoặc luật gán nhãn phải tăng phiên bản bảng Delta Lake tương ứng để tránh đọc nhầm bản đệm cũ (*stale cache*).
+Trong quá trình hiện thực hóa đề cương ở quy mô máy trạm phòng thí nghiệm hay máy chủ doanh nghiệp vừa và nhỏ, nhóm dự báo ba rủi ro kỹ thuật và phương án xử lý tương ứng:
 
-## 4.3. Lộ trình phát triển nghiên cứu ba giai đoạn
+- Rủi ro giới hạn bộ nhớ trên máy đơn: Động cơ DuckDB đạt hiệu năng cao nhất khi dữ liệu trung gian nằm gọn trong RAM. Ở quy mô `SF10` của TPCx-AI UC10 hoặc tập dữ liệu vượt 32 GB, nhóm sẽ bật cơ chế tràn đĩa tạm trên ổ SSD NVMe và chia mảnh cửa sổ thời gian khi phát triển cục bộ, đồng thời sử dụng máy chủ ảo đám mây 16 vCPU, 64 GB RAM đã dự trù ở Mục 3.6 để chạy đo đạc độc lập trong giai đoạn WP3 đến WP5.
+- Giới hạn phạm vi kiểu dữ liệu ở phiên bản v1.0: Giai đoạn thực hiện 08 tháng tập trung hoàn toàn vào dữ liệu bảng có cấu trúc và chuỗi thời gian giao dịch tài chính. Các dạng dữ liệu phi cấu trúc như ảnh, văn bản chứng từ và vector nhúng được tách sang giai đoạn mở rộng nhằm bảo đảm tiến độ nghiệm thu.
+- Rủi ro nạp nhầm bản đệm cũ khi cập nhật đặc trưng: Cơ chế bộ nhớ đệm chia sẻ dùng khóa băm $(\text{delta\_version}, \mathcal{H})$ yêu cầu mọi thay đổi về logic tính đặc trưng hoặc luật gán nhãn phải tăng phiên bản bảng Delta Lake tương ứng và gắn kiểm thử tự động để ngăn hiện tượng đọc bản đệm lỗi thời.
 
-Trên nền tảng thiết kế của đề tài hiện tại, nhóm xác lập lộ trình phát triển khoa học và công nghệ theo **03 giai đoạn mở rộng rõ ràng**:
+## 4.3. Định hướng mở rộng sau giai đoạn thực hiện đề tài
 
-1. **Giai đoạn 1 — Bộ tối ưu hóa chi phí xuyên tầng tự động (Unified Cross-layer Cost-based Optimizer):** Nâng cấp cơ chế truyền gợi ý ngữ nghĩa từ mức bán tự động sang bộ tối ưu tự hành, kết hợp ước lượng phân vị *KLL sketches* với mô hình học máy dự báo chi phí I/O–CPU để hệ thống tự động chọn lược đồ nén, khóa Z-Order, bảng đặc trưng nên vật chất hóa và dung lượng bộ nhớ đệm chia sẻ theo tải thực tế.
-2. **Giai đoạn 2 — Mở rộng sang kiến trúc AI-Ready Lakehouse đa phương thức và Vector/RAG:** Mở rộng tầng bảng Delta Lake để lưu trữ nguyên bản dữ liệu phi cấu trúc (ảnh, văn bản chứng từ tài chính) cùng các cột vector nhúng độ chính xác thấp (`FP16`, `BF16`, quantized vectors), tích hợp chỉ mục tìm kiếm vector gần đúng (HNSW/IVF-PQ) vào động cơ vector hóa C++ và bổ sung toán tử `map + groupby + batch fusion` cho đường ống nạp chuỗi văn bản phục vụ truy xuất tăng cường (RAG) và tinh chỉnh mô hình ngôn ngữ lớn (LLM).
-3. **Giai đoạn 3 — Triển khai cụm phân tán đám mây và phục vụ đặc trưng thời gian thực (Online Feature Serving):** Mở rộng kiểm chứng từ cụm container đơn máy sang cụm đa nút Kubernetes tích hợp *Apache Arrow Flight* và `tf.data.service`, đồng thời đồng bộ luồng đặc trưng từ Delta Lake Streaming sang kho truy xuất độ trễ mili giây (Redis/RocksDB) cho bài toán cảnh báo gian lận thanh toán trực tuyến.
+Sau khi hoàn thành và nghiệm thu phiên bản v1.0 của `OpenML-LakeOpt`, hướng nghiên cứu dự kiến mở rộng theo ba giai đoạn nối tiếp:
+
+1. Giai đoạn thứ nhất nâng cấp cơ chế truyền gợi ý ngữ nghĩa từ bán tự động sang bộ tối ưu hóa chi phí xuyên tầng tự động, kết hợp KLL Sketches với mô hình dự báo chi phí vào ra và CPU để tự chọn lược đồ nén, khóa Z-Order, bảng đặc trưng cần vật chất hóa và dung lượng bộ nhớ đệm chia sẻ.
+2. Giai đoạn thứ hai mở rộng kiến trúc sang mô hình AI-Ready Lakehouse đa phương thức và Vector/RAG, lưu thêm dữ liệu phi cấu trúc cùng cột vector nhúng `FP16`, `BF16` hoặc lượng tử hóa trên Delta Lake, tích hợp chỉ mục tìm kiếm gần đúng HNSW hay IVF-PQ vào động cơ C++ và bổ sung toán tử gộp cho đường ống nạp văn bản phục vụ truy xuất tăng cường và tinh chỉnh mô hình ngôn ngữ lớn.
+3. Giai đoạn thứ ba triển khai mở rộng từ cụm container đơn máy sang cụm đa nút Kubernetes tích hợp Apache Arrow Flight và `tf.data.service`, đồng bộ luồng đặc trưng từ Delta Lake Streaming sang kho truy xuất độ trễ mức mili giây như Redis hoặc RocksDB cho bài toán cảnh báo gian lận trực tuyến.
 
 ---
 
-# CHƯƠNG 5: KẾT LUẬN VÀ TÀI LIỆU THAM KHẢO
+# KẾT LUẬN ĐỀ CƯƠNG
 
-## 5.1. Kết luận tổng quát
+Cuốn đề cương đã hoàn thiện cơ sở lý luận, phương pháp kỹ thuật và kế hoạch tổ chức thực hiện cho bài toán tối ưu hóa xuyên tầng đường ống dữ liệu học máy trên Data Lakehouse mã nguồn mở. Qua khảo cứu năm công trình nền tảng giai đoạn 2020 đến 2023 và đối chiếu với thực trạng triển khai trong nước, đề cương chỉ rõ quy luật dịch chuyển điểm nghẽn qua năm tầng và bốn khoảng trống kỹ thuật cần giải quyết ở RQ1. Từ đó, nhóm đề xuất kiến trúc `OpenML-LakeOpt` cùng cơ chế truyền gợi ý ngữ nghĩa xuyên tầng và giao thức kiểm chứng đầu-cuối năm bước tăng dần trên PaySim và TPCx-AI UC10 nhằm giải đáp trực tiếp RQ2 và RQ3.
 
-Báo cáo đã chuyển hóa thành công từ nền tảng khảo cứu năm công trình quốc tế đỉnh cao giai đoạn 2020–2023 (*BtrBlocks, Delta Lake, Photon, FeathrPO, tf.data*) thành một **đề án nghiên cứu và triển khai hoàn chỉnh có mục tiêu đo lường được, phương pháp đề xuất mới, kế hoạch thực thi – phân công – kinh phí cụ thể và lộ trình phát triển rõ ràng**:
-- **Giải đáp RQ1:** Làm rõ quy luật dịch chuyển nút thắt qua năm tầng và chỉ ra bốn khoảng trống nghiên cứu cốt lõi khi kết hợp bối cảnh quốc tế với thực trạng nghiên cứu trong nước.
-- **Giải đáp RQ2:** Đề xuất **Khung tối ưu hóa xuyên tầng mã nguồn mở OpenML-LakeOpt** cùng **Cơ chế truyền gợi ý ngữ nghĩa xuyên tầng** (kết hợp Delta Lake, DuckDB + Apache Arrow Zero-copy, *Point-in-Time Join* 0% *Data Leakage* và bộ nhớ đệm chia sẻ `tf.data`), đồng thời cụ thể hóa thành **kế hoạch triển khai 08 tháng (WP1–WP6)** trên nền tảng nguyên mẫu đã kiểm chứng, **phân công chi tiết 04 thành viên**, **kết quả mong muốn định lượng theo 05 tầng**, **04 nhóm sản phẩm khoa học – công nghệ**, **khả năng ứng dụng thực tiễn** và **dự trù kinh phí 3.000.000 đồng** (tối ưu 0 đồng chi phí bản quyền phần mềm).
-- **Giải đáp RQ3:** Thiết kế **Giao thức kiểm chứng đầu-cuối 5 bước tăng dần (B0, S1–S5)** trên hai tập dữ liệu phát hiện gian lận tài chính (*PaySim* 6,36 triệu dòng và *TPCx-AI UC10*), hệ thống hóa năm cặp đánh đổi liên tầng, xác định các điều kiện biên – kiểm soát rủi ro kỹ thuật và vạch rõ lộ trình phát triển ba giai đoạn hướng tới *AI-Ready Lakehouse*.
+Về tính khả thi, phương án triển khai được xây dựng trên nền nguyên mẫu tiếp nhận và lưu trữ đã kiểm chứng bằng số liệu thực tế, gắn với sáu gói công việc trong 08 tháng, phân công đồng đều 25% khối lượng cho mỗi thành viên, bốn nhóm sản phẩm đầu ra đo lường được và dự trù kinh phí 15.000.000 đồng cân đối giữa công kỹ sư phát triển phần mềm, hạ tầng đám mây kiểm chứng mở rộng và chi phí công bố, nghiệm thu.
 
-## 5.2. Danh mục tài liệu tham khảo (Chuẩn IEEE)
+Chủ nhiệm và các thành viên nhóm nghiên cứu cam kết thực hiện trung thực, đúng tiến độ toàn bộ nội dung thiết kế, mã nguồn, thực nghiệm và sản phẩm công bố đã nêu trong đề cương, tuân thủ nghiêm chuẩn mực liêm chính học thuật và công khai mã nguồn mở phục vụ đào tạo, nghiên cứu tại Khoa Công nghệ Thông tin, Trường Đại học Sài Gòn.
+
+---
+
+# TÀI LIỆU THAM KHẢO
 
 [1] M. Kuschewski, D. Sauerwein, A. Alhomssi, and V. Leis, "BtrBlocks: Efficient Columnar Compression for Data Lakes," *Proc. ACM Manag. Data (PACMMOD)*, vol. 1, no. 2, Art. 118, pp. 118:1–118:26, Jun. 2023, doi: `10.1145/3589263`.
 
@@ -459,32 +329,3 @@ Báo cáo đã chuyển hóa thành công từ nền tảng khảo cứu năm c�
 [15] M. Raasveldt and H. Mühleisen, "DuckDB: An Embeddable Analytical Database," in *Proc. 2019 ACM SIGMOD Int. Conf. Management of Data (SIGMOD '19)*, Amsterdam, Netherlands, Jun. 2019, pp. 1981–1984, doi: `10.1145/3299869.3320212`.
 
 [16] E. A. Lopez-Rojas, A. Elmir, and S. Axelsson, "PaySim: A Financial Mobile Money Simulator for Fraud Detection," in *Proc. 28th European Modeling and Simulation Symposium (EMSS)*, Sep. 2016, pp. 249–255; và C. Bruecke et al., "TPCx-AI — An Industry Standard Benchmark for Artificial Intelligence and Machine Learning Systems," *Proc. VLDB Endow.*, vol. 15, no. 12, pp. 3646–3658, 2022.
-
----
-
-# PHỤ LỤC: DANH MỤC VÀ BỘ SƯU TẬP HÌNH ẢNH TỐI GIẢN
-
-Phụ lục tổng hợp toàn bộ 14 hình ảnh khoa học được lập trình thống nhất bằng Python (`matplotlib`, 300 DPI) theo phong cách học thuật tối giản (bảng màu đơn sắc Navy–Xám, không họa tiết gạch chéo/chấm bi, nhãn ngắn gọn).
-
-## A.1. Danh mục tổng hợp toàn bộ hình ảnh trong báo cáo
-
-| STT | Ký hiệu | Tên hình ảnh | Phạm vi | Tệp ảnh (`clean_v2/`) |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | Hình 2.1 | Cây quyết định mã hóa đệ quy của BtrBlocks | BtrBlocks (SIGMOD 2023) | `Hinh_2_1_BtrBlocks_CayNen.png` |
-| 2 | Hình 2.2 | Thông lượng quét S3 và hiệu quả chi phí BtrBlocks vs Parquet | BtrBlocks (SIGMOD 2023) | `Hinh_2_2_BtrBlocks_S3Scan.png` |
-| 3 | Hình 2.3 | Kiến trúc đường ống Medallion trên Delta Lake | Delta Lake (PVLDB 2020) | `Hinh_2_3_DeltaLake_Medallion.png` |
-| 4 | Hình 2.4 | Thời gian thực thi TPC-DS 1 TB Power Test | Delta Lake (PVLDB 2020) | `Hinh_2_4_DeltaLake_TPCDS.png` |
-| 5 | Hình 2.5 | Hệ số tăng tốc và tỷ lệ thời gian cắt giảm của Delta Lake | Delta Lake (Phân tích) | `Hinh_2_5_DeltaLake_Speedup.png` |
-| 6 | Hình 2.6 | Kiến trúc động cơ vector hóa Photon trong Databricks Runtime | Photon (SIGMOD 2022) | `Hinh_2_6_Photon_Arch.png` |
-| 7 | Hình 2.7 | Hiệu quả Adaptive Join Compaction trên TPC-DS Q24 | Photon (SIGMOD 2022) | `Hinh_2_7_Photon_Q24.png` |
-| 8 | Hình 2.8 | Kiến trúc tích hợp các mô-đun tối ưu của FeathrPO | FeathrPO (PVLDB 2023) | `Hinh_2_8_FeathrPO_Arch.png` |
-| 9 | Hình 2.9 | Hệ số cải thiện hiệu năng PIT Join của FeathrPO | FeathrPO (PVLDB 2023) | `Hinh_2_9_FeathrPO_Speedup.png` |
-| 10 | Hình 2.10 | Mô hình duyệt hai chiều ước lượng độ trễ của AUTOTUNE | tf.data (PVLDB 2021) | `Hinh_2_10_tfdata_Autotune.png` |
-| 11 | Hình 2.11 | Hệ số tăng tốc huấn luyện đầu-cuối trên MLPerf | tf.data (PVLDB 2021) | `Hinh_2_11_tfdata_MLPerf.png` |
-| 12 | Hình 3.1 | Kiến trúc khung tối ưu hóa xuyên tầng mở `OpenML-LakeOpt` | Đề xuất mới (Nhóm 4) | `Hinh_3_1_OpenML_LakeOpt_Arch.png` |
-| 13 | Hình 3.2 | Giao thức kiểm chứng đầu-cuối 5 bước tăng dần | Phương pháp đề xuất | `Hinh_3_2_Ablation_Protocol.png` |
-| 14 | Hình 3.3 | Tổng hợp định lượng hiệu quả cải thiện từ 05 công trình | Tổng hợp đối chiếu | `Hinh_3_3_TongHop_5Tang.png` |
-
-## A.2. Bộ sưu tập đối chiếu hình ảnh trực quan hóa (300 DPI)
-
-<!-- APPENDIX_GALLERY -->

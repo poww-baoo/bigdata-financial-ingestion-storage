@@ -57,7 +57,7 @@ APPENDIX_GALLERY_ITEMS = [
     ("clean_v2/Hinh_2_7_Photon_Q24.png", "Hình 2.7: Hiệu quả Adaptive Join Compaction trên TPC-DS Q24"),
     ("clean_v2/Hinh_2_8_FeathrPO_Arch.png", "Hình 2.8: Kiến trúc tích hợp các mô-đun của FeathrPO"),
     ("clean_v2/Hinh_2_9_FeathrPO_Speedup.png", "Hình 2.9: Hệ số cải thiện hiệu năng PIT Join của FeathrPO"),
-    ("clean_v2/Hinh_2_10_tfdata_Autotune.png", "Hình 2.10: Mô hình ước lượng độ trễ AUTOTUNE (tf.data)"),
+    ("clean_v2/Hinh_2_10_tfdata_Autotune.png", "Hình 2.10: Mô hình ước lượng độ trễ AUTOTUNE của tf.data"),
     ("clean_v2/Hinh_2_11_tfdata_MLPerf.png", "Hình 2.11: Hệ số tăng tốc huấn luyện trên bộ chuẩn MLPerf"),
     ("clean_v2/Hinh_3_1_OpenML_LakeOpt_Arch.png", "Hình 3.1: Kiến trúc khung tối ưu hóa xuyên tầng OpenML-LakeOpt"),
     ("clean_v2/Hinh_3_2_Ablation_Protocol.png", "Hình 3.2: Giao thức kiểm chứng đầu-cuối 5 bước tăng dần"),
@@ -342,7 +342,7 @@ def add_formatted_runs(p, text, base_size=12.5, base_color=COLOR_BLACK, base_bol
 
 def set_cell_shading(cell, fill_hex):
     tcPr = cell._tc.get_or_add_tcPr()
-    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>'))
+    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{fill_hex}"/>'))
 
 
 def set_cell_margins(cell, top=80, bottom=80, left=110, right=110):
@@ -450,23 +450,22 @@ def build_cover_page(doc):
     if LOGO_PATH.exists():
         p_logo.add_run().add_picture(str(LOGO_PATH), width=Cm(4.2))
 
-    add_cov_p("BÁO CÁO BÀI TẬP CUỐI KỲ", size=22, bold=True, before=8, after=10)
-    add_cov_p("MÔN: PHƯƠNG PHÁP NGHIÊN CỨU KHOA HỌC TRONG CNTT", size=14, bold=True, before=0, after=20)
+    add_cov_p("ĐỀ CƯƠNG NGHIÊN CỨU KHOA HỌC", size=21, bold=True, before=8, after=10)
+    add_cov_p("HỌC PHẦN: PHƯƠNG PHÁP NGHIÊN CỨU KHOA HỌC TRONG CNTT", size=13.5, bold=True, before=0, after=20)
     add_cov_p(
-        "Đề tài: NGHIÊN CỨU XÂY DỰNG KHUNG TỐI ƯU HÓA XUYÊN TẦNG VÀ BỘ KIỂM CHỨNG ĐẦU-CUỐI "
-        "CHO ĐƯỜNG ỐNG DỮ LIỆU HỌC MÁY TRÊN NỀN TẢNG DATA LAKEHOUSE MÃ NGUỒN MỞ: "
-        "ỨNG DỤNG CHO BÀI TOÁN PHÁT HIỆN GIAN LẬN GIAO DỊCH TÀI CHÍNH",
-        size=12.8, bold=True, before=6, after=34
+        "Đề tài: TỐI ƯU HÓA XUYÊN TẦNG ĐƯỜNG ỐNG DỮ LIỆU HỌC MÁY TRÊN DATA LAKEHOUSE "
+        "MÃ NGUỒN MỞ CHO BÀI TOÁN PHÁT HIỆN GIAN LẬN TÀI CHÍNH",
+        size=13.2, bold=True, before=8, after=38
     )
 
     add_cov_p("Lớp: DCT123C4", size=13, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, before=12, after=6, left_indent=3.0)
-    add_cov_p("Nhóm sinh viên thực hiện (04 thành viên — 05 bài báo):", size=13, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=6, left_indent=3.0)
+    add_cov_p("Nhóm sinh viên thực hiện:", size=13, bold=True, align=WD_ALIGN_PARAGRAPH.LEFT, before=2, after=6, left_indent=3.0)
 
     for m in (
-        "1. Võ Huỳnh Minh Sang – MSSV: 3123411256 (Nhóm trưởng)",
-        "2. Nguyễn Đình Cường – MSSV: 3123411043",
-        "3. Châu Quốc Bảo – MSSV: 3123411024",
-        "4. Nguyễn Hoàng Long – MSSV: 3123411179",
+        "1. Võ Huỳnh Minh Sang, MSSV: 3123411256, Nhóm trưởng",
+        "2. Nguyễn Đình Cường, MSSV: 3123411043",
+        "3. Châu Quốc Bảo, MSSV: 3123411024",
+        "4. Nguyễn Hoàng Long, MSSV: 3123411179",
     ):
         add_cov_p(m, size=12.5, bold=False, align=WD_ALIGN_PARAGRAPH.LEFT, before=0, after=4, left_indent=3.6)
 
@@ -476,8 +475,8 @@ def build_cover_page(doc):
     sec1 = doc.add_section(WD_SECTION.NEW_PAGE)
     sec1.page_width = Cm(21.0)
     sec1.page_height = Cm(29.7)
-    sec1.top_margin = Cm(2.2)
-    sec1.bottom_margin = Cm(2.2)
+    sec1.top_margin = Cm(2.0)
+    sec1.bottom_margin = Cm(2.0)
     sec1.left_margin = Cm(2.8)
     sec1.right_margin = Cm(2.2)
     add_page_number_footer(sec1)
@@ -499,29 +498,29 @@ def add_dynamic_toc_block(doc, heading_text, instr_code, entries, page_map, is_t
         style_name = f"TOC {min(level, 3)}"
         p = doc.add_paragraph(style=style_name)
         if is_tree:
-            # Tinh chỉnh gọn để toàn bộ cây 3 tầng (14 hình + Chương + Mục) vừa trọn 1 trang A4
+            # Cây 3 tầng gọn đẹp trên 1 trang A4 cho 8 hình tinh tuyển
             if level == 1:
-                p.paragraph_format.space_before = Pt(5 if idx > 0 else 1)
-                p.paragraph_format.space_after = Pt(1.5)
+                p.paragraph_format.space_before = Pt(8 if idx > 0 else 2)
+                p.paragraph_format.space_after = Pt(2.5)
                 p.paragraph_format.left_indent = Cm(0.0)
-                sz, is_b, is_it = 10.5, True, False
+                sz, is_b, is_it = 11.0, True, False
             elif level == 2:
-                p.paragraph_format.space_before = Pt(2.5)
-                p.paragraph_format.space_after = Pt(1)
+                p.paragraph_format.space_before = Pt(4)
+                p.paragraph_format.space_after = Pt(1.5)
                 p.paragraph_format.left_indent = Cm(0.55)
-                sz, is_b, is_it = 10.0, True, False
+                sz, is_b, is_it = 10.5, True, False
             else:
-                p.paragraph_format.space_before = Pt(0.5)
-                p.paragraph_format.space_after = Pt(1)
+                p.paragraph_format.space_before = Pt(1)
+                p.paragraph_format.space_after = Pt(1.5)
                 p.paragraph_format.left_indent = Cm(1.15)
                 sz, is_b, is_it = 9.7, False, False
-            p.paragraph_format.line_spacing = 1.12
+            p.paragraph_format.line_spacing = 1.18
         else:
             p.paragraph_format.space_before = Pt(3 if level == 1 else 1)
             p.paragraph_format.space_after = Pt(2.5 if level == 1 else 1.2)
             p.paragraph_format.left_indent = Cm(0.0 if level == 1 else 0.6)
             p.paragraph_format.line_spacing = 1.15
-            sz = 11.2 if level == 1 else 10.6
+            sz = 10.8 if level == 1 else 10.4
             is_b = (level == 1)
             is_it = False
 
@@ -644,12 +643,106 @@ def analyze_document_structure(body_lines):
             tc_for_h2[h2] = h2
             for fi, (cap, fbm) in enumerate(figs):
                 branch = "└─ " if fi == len(figs) - 1 else "├─ "
-                short_cap = re.sub(r"\s+—\s+Tái tạo từ\s+", " — ", cap)
+                short_cap = re.sub(r",\s+tái tạo từ\s+Figure\s+[^,]+của\s+", ", ", cap)
+                short_cap = re.sub(r"\s+—\s+Tái tạo từ\s+", ", ", short_cap)
                 display = f"{branch}{short_cap}"
                 fig_tree_entries.append((3, display, cap, fbm))
                 tc_for_fig[cap] = (display, fbm)
 
     return toc_entries, fig_tree_entries, bm_by_key, tc_for_h1, tc_for_h2, tc_for_fig
+
+
+def cm_to_dxa(cm_val: float) -> int:
+    return int(round(cm_val * 566.9291))
+
+
+def compute_col_widths_cm(headers: list[str], total_cm: float = 16.0) -> list[float]:
+    """Phân bổ độ rộng cột bảng chuẩn in ấn (thu gọn tối đa cột STT về ~0.90–0.95 cm)."""
+    norm = [strip_md_inline(h).strip().lower() for h in headers]
+    ncols = len(norm)
+
+    if ncols == 5 and norm[0] == "stt" and "công trình" in norm[2]:
+        return [0.95, 2.35, 3.60, 2.70, 6.40]
+    if ncols == 4 and norm[0] == "stt" and "cấu hình" in norm[1]:
+        return [0.95, 1.55, 7.00, 6.50]
+    if ncols == 6 and "tiêu chí" in norm[0]:
+        return [2.25, 2.75, 2.75, 2.75, 2.75, 2.75]
+    if ncols == 5 and norm[0] == "stt" and "gói việc" in norm[1]:
+        return [0.90, 2.25, 4.65, 4.75, 3.45]
+    if ncols == 6 and norm[0] == "stt" and "gói việc" in norm[1]:
+        return [0.90, 1.25, 6.35, 2.25, 1.80, 3.45]
+    if ncols == 4 and norm[0] == "stt" and "thành viên" in norm[1]:
+        return [0.95, 2.70, 3.55, 8.80]
+    if ncols == 5 and norm[0] == "stt" and "thành viên" in norm[1]:
+        return [0.90, 2.35, 2.55, 5.75, 4.45]
+    if ncols == 5 and norm[0] == "stt" and "tầng kiến trúc" in norm[1]:
+        return [0.90, 2.55, 2.55, 6.10, 3.90]
+    if ncols == 4 and norm[0] == "stt" and "chủng loại" in norm[1]:
+        return [0.95, 2.85, 10.55, 1.65]
+    if ncols == 5 and norm[0] in ("stt", "tt") and "kinh phí" in norm[2]:
+        return [0.95, 5.25, 2.30, 1.60, 5.90]
+    if ncols == 5 and norm[0] == "stt" and "nguồn lực" in norm[1]:
+        return [0.95, 2.45, 5.35, 1.65, 5.60]
+    if ncols == 4 and norm[0] == "stt" and "cặp tầng" in norm[1]:
+        return [0.95, 2.55, 4.10, 8.40]
+    if ncols == 5 and norm[0] == "stt" and "ký hiệu" in norm[1]:
+        return [0.95, 1.75, 5.50, 2.70, 5.10]
+
+    # Mặc định tổng quát nếu có bảng mới: thu gọn cột STT/TT về 0.95 cm
+    widths = [0.0] * ncols
+    used = 0.0
+    flex_idx = []
+    for i, h in enumerate(norm):
+        if h in ("stt", "tt"):
+            widths[i] = 0.95
+            used += 0.95
+        elif h in ("số lượng", "tỷ trọng", "gói việc", "cấu hình", "ký hiệu"):
+            widths[i] = 1.65
+            used += 1.65
+        else:
+            flex_idx.append(i)
+    rem = max(total_cm - used, 1.0)
+    for i in flex_idx:
+        widths[i] = rem / max(len(flex_idx), 1)
+    return widths
+
+
+def set_fixed_table_widths(table, col_widths_cm: list[float]):
+    """Thiết lập cố định tblW, tblLayout=fixed, tblGrid và tcW theo DXA để Word/LibreOffice giữ đúng cột STT hẹp."""
+    col_dxa = [cm_to_dxa(w) for w in col_widths_cm]
+    total_dxa = sum(col_dxa)
+
+    tblPr = table._tbl.tblPr
+    for tag in ("w:tblW", "w:tblLayout"):
+        for old in tblPr.findall(qn(tag)):
+            tblPr.remove(old)
+    tblW = OxmlElement("w:tblW")
+    tblW.set(qn("w:w"), str(total_dxa))
+    tblW.set(qn("w:type"), "dxa")
+    tblPr.append(tblW)
+    tblLayout = OxmlElement("w:tblLayout")
+    tblLayout.set(qn("w:type"), "fixed")
+    tblPr.append(tblLayout)
+
+    tblGrid = table._tbl.tblGrid
+    if tblGrid is not None:
+        for old_col in list(tblGrid):
+            tblGrid.remove(old_col)
+        for w_dxa in col_dxa:
+            gc = OxmlElement("w:gridCol")
+            gc.set(qn("w:w"), str(w_dxa))
+            tblGrid.append(gc)
+
+    for row in table.rows:
+        for ci, w_dxa in enumerate(col_dxa):
+            cell = row.cells[ci]
+            tcPr = cell._tc.get_or_add_tcPr()
+            for old_w in tcPr.findall(qn("w:tcW")):
+                tcPr.remove(old_w)
+            tcW = OxmlElement("w:tcW")
+            tcW.set(qn("w:w"), str(w_dxa))
+            tcW.set(qn("w:type"), "dxa")
+            tcPr.insert(0, tcW)
 
 
 def add_table_from_md(doc, table_lines):
@@ -674,24 +767,31 @@ def add_table_from_md(doc, table_lines):
         return
 
     ncols = len(rows_data[0])
+    col_widths_cm = compute_col_widths_cm(rows_data[0], total_cm=16.0)
+    norm_headers = [strip_md_inline(h).strip().lower() for h in rows_data[0]]
+
     table = doc.add_table(rows=len(rows_data), cols=ncols)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    table.autofit = True
+    table.autofit = False
     set_table_borders(table, color="666666", sz="4")
+    set_fixed_table_widths(table, col_widths_cm)
 
-    font_sz = 9.0 if ncols >= 6 else (9.5 if ncols == 5 else 10.2)
+    font_sz = 8.9 if ncols >= 6 else (9.4 if ncols == 5 else 10.0)
 
     for ri, rdata in enumerate(rows_data):
         row = table.rows[ri]
         trPr = row._tr.get_or_add_trPr()
         trPr.append(OxmlElement("w:cantSplit"))
-        # KHÔNG dùng tblHeader để tiêu đề bảng chỉ xuất hiện đúng 1 lần
 
         for ci in range(ncols):
             val = rdata[ci] if ci < len(rdata) else ""
             cell = row.cells[ci]
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-            set_cell_margins(cell, top=60, bottom=60, left=80, right=80)
+            is_stt_col = ci < len(norm_headers) and norm_headers[ci] in ("stt", "tt")
+            if is_stt_col:
+                set_cell_margins(cell, top=42, bottom=42, left=35, right=35)
+            else:
+                set_cell_margins(cell, top=42, bottom=42, left=75, right=75)
             p = cell.paragraphs[0]
             p.paragraph_format.space_before = Pt(1)
             p.paragraph_format.space_after = Pt(1)
@@ -704,7 +804,9 @@ def add_table_from_md(doc, table_lines):
             else:
                 if ri % 2 == 0:
                     set_cell_shading(cell, "F9FAFB")
-                p.alignment = col_aligns[ci] if ci < len(col_aligns) else WD_ALIGN_PARAGRAPH.LEFT
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER if is_stt_col else (
+                    col_aligns[ci] if ci < len(col_aligns) else WD_ALIGN_PARAGRAPH.LEFT
+                )
                 add_formatted_runs(p, val, base_size=font_sz, base_color=COLOR_BLACK)
 
     p_sp = doc.add_paragraph()
@@ -795,7 +897,7 @@ def render_lines(doc, lines, bm_counter, bm_by_key=None, tc_for_h1=None, tc_for_
             p_img.paragraph_format.space_before = Pt(8)
             p_img.paragraph_format.space_after = Pt(3)
             p_img.paragraph_format.keep_with_next = True
-            p_img.add_run().add_picture(str(img_file), width=Cm(15.0))
+            p_img.add_run().add_picture(str(img_file), width=Cm(13.2))
 
             p_cap = doc.add_paragraph(style="Caption")
             p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -862,10 +964,10 @@ def render_lines(doc, lines, bm_counter, bm_by_key=None, tc_for_h1=None, tc_for_
             p.paragraph_format.left_indent = Cm(0.85)
             p.paragraph_format.first_line_indent = Cm(-0.85)
             p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(4)
-            p.paragraph_format.line_spacing = 1.2
-            set_run_font(p.add_run(f"[{m_ref.group(1)}] "), size=11.0, bold=True, color=COLOR_BLACK)
-            add_formatted_runs(p, m_ref.group(2), base_size=11.0, base_color=COLOR_BLACK)
+            p.paragraph_format.space_after = Pt(2.5)
+            p.paragraph_format.line_spacing = 1.13
+            set_run_font(p.add_run(f"[{m_ref.group(1)}] "), size=10.2, bold=True, color=COLOR_BLACK)
+            add_formatted_runs(p, m_ref.group(2), base_size=10.2, base_color=COLOR_BLACK)
             i += 1
             continue
 
@@ -875,12 +977,12 @@ def render_lines(doc, lines, bm_counter, bm_by_key=None, tc_for_h1=None, tc_for_
             p.paragraph_format.left_indent = Cm(0.85)
             p.paragraph_format.first_line_indent = Cm(-0.45)
             p.paragraph_format.space_before = Pt(0)
-            p.paragraph_format.space_after = Pt(4.5)
-            p.paragraph_format.line_spacing = 1.25
+            p.paragraph_format.space_after = Pt(3.5)
+            p.paragraph_format.line_spacing = 1.22
             prefix = f"{m_ol.group(1)}. " if m_ol else "• "
             content = m_ol.group(2) if m_ol else m_ul.group(1)
-            set_run_font(p.add_run(prefix), size=12.0, bold=False, color=COLOR_BLACK)
-            add_formatted_runs(p, content, base_size=12.0, base_color=COLOR_BLACK)
+            set_run_font(p.add_run(prefix), size=11.8, bold=False, color=COLOR_BLACK)
+            add_formatted_runs(p, content, base_size=11.8, base_color=COLOR_BLACK)
             i += 1
             continue
 
@@ -888,9 +990,9 @@ def render_lines(doc, lines, bm_counter, bm_by_key=None, tc_for_h1=None, tc_for_
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         p.paragraph_format.first_line_indent = Cm(0.9)
         p.paragraph_format.space_before = Pt(0)
-        p.paragraph_format.space_after = Pt(6 if not is_intro else 8)
-        p.paragraph_format.line_spacing = 1.28 if not is_intro else 1.35
-        add_formatted_runs(p, stripped, base_size=12.2 if not is_intro else 12.5, base_color=COLOR_BLACK)
+        p.paragraph_format.space_after = Pt(5 if not is_intro else 8)
+        p.paragraph_format.line_spacing = 1.23 if not is_intro else 1.35
+        add_formatted_runs(p, stripped, base_size=12.0 if not is_intro else 12.5, base_color=COLOR_BLACK)
         i += 1
 
 
@@ -990,7 +1092,7 @@ def detect_exact_pages(toc_entries, fig_tree_entries):
                 cursor = idx
                 break
         if found is None:
-            m_num = re.match(r"^(CHƯƠNG \d+:|PHỤ LỤC:|A\.\d+\.|[\d]+\.[\d]+\.)", norm_key)
+            m_num = re.match(r"^(CHƯƠNG \d+:|KẾT LUẬN ĐỀ CƯƠNG|TÀI LIỆU THAM KHẢO|PHỤ LỤC:|A\.\d+\.|[\d]+\.[\d]+\.)", norm_key)
             if m_num:
                 tok = m_num.group(1)
                 for idx in range(cursor, len(pages)):
